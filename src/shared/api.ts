@@ -11,7 +11,11 @@ import type {
   MetadataVersion,
   TranscriptSegment,
   TodayBrief,
-  WeekProgress
+  WeekProgress,
+  Thumbnail,
+  ThumbnailConcept,
+  ChecklistItem,
+  PublishInput
 } from './types'
 
 export interface ToolStatus {
@@ -83,6 +87,18 @@ export interface Api {
   generateFocus(): Promise<string>
   suggestIdeas(): Promise<IdeaSuggestion[]>
   addIdea(title: string, kind: 'long' | 'short', notes?: string): Promise<Video>
+
+  // Thumbnails + publishing
+  thumbnailConcepts(videoId: string): Promise<ThumbnailConcept[]>
+  latestThumbnailConcepts(videoId: string): Promise<ThumbnailConcept[] | null>
+  listThumbnails(videoId: string): Promise<Thumbnail[]>
+  addThumbnail(videoId: string, path?: string, meta?: { overlayText?: string; prompt?: string }): Promise<Thumbnail[]>
+  setActiveThumbnail(thumbId: string): Promise<Thumbnail[]>
+  deleteThumbnail(thumbId: string): Promise<Thumbnail[]>
+  pushThumbnail(videoId: string): Promise<void>
+  recentThumbnails(): Promise<{ title: string; url: string }[]>
+  checklist(videoId: string): Promise<ChecklistItem[]>
+  publish(input: PublishInput): Promise<{ video: Video; warning: string | null }>
 }
 
 export type ApiMethod = keyof Api
@@ -91,4 +107,6 @@ export interface Bridge {
   invoke<K extends ApiMethod>(method: K, ...args: Parameters<Api[K]>): ReturnType<Api[K]>
   onEvent(cb: (e: AppEvent) => void): () => void
   fileUrl(path: string): string
+  /** Absolute path of a file dropped onto the window. */
+  pathForFile(file: File): string
 }

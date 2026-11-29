@@ -5,11 +5,15 @@ import { api, useData, cleanError } from '../api'
 import type { Nav } from '../App'
 import { VideoThumb } from '../components/VideoThumb'
 import { MetadataTab } from '../components/MetadataTab'
+import { ThumbnailsTab } from '../components/ThumbnailsTab'
+import { PublishTab } from '../components/PublishTab'
 import { fmtDate, fmtDuration, fmtNum, fromLocalInput, toLocalInput } from '../utils'
 
 const TABS: [string, string][] = [
   ['details', 'Details'],
-  ['metadata', 'Title & description']
+  ['metadata', 'Title & description'],
+  ['thumbnails', 'Thumbnail'],
+  ['publish', 'Publish']
 ]
 
 export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.Element {
@@ -42,6 +46,8 @@ export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.El
         </div>
         {tab === 'details' && <DetailsTab video={video} />}
         {tab === 'metadata' && <MetadataTab video={video} />}
+        {tab === 'thumbnails' && <ThumbnailsTab video={video} />}
+        {tab === 'publish' && <PublishTab video={video} />}
       </div>
     </>
   )

@@ -149,7 +149,7 @@ export async function uploadVideo(
   const res = await yt().videos.insert(
     {
       part: ['snippet', 'status'],
-      notifySubscribers: true,
+      notifySubscribers: meta.privacy === 'public' || !!meta.publishAt,
       requestBody: {
         snippet: { title: meta.title, description: meta.description, tags: meta.tags, categoryId: '28' },
         status: {

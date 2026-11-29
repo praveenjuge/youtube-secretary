@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Bridge } from '@shared/api'
 import type { AppEvent } from '@shared/types'
 
@@ -9,6 +9,7 @@ const bridge: Bridge = {
     ipcRenderer.on('app-event', listener)
     return () => ipcRenderer.removeListener('app-event', listener)
   },
+  pathForFile: (file) => webUtils.getPathForFile(file),
   fileUrl: (path) => `media://local${path.split('/').map(encodeURIComponent).join('/')}`
 }
 

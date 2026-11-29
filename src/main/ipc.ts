@@ -12,6 +12,8 @@ import { changed } from './events'
 import * as meta from './metadata'
 import * as media from './media'
 import * as planner from './planner'
+import * as thumbs from './thumbs'
+import { checklist, publish } from './publish'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -178,7 +180,36 @@ const handlers: Api = {
   suggestIdeas: planner.suggestIdeas,
   async addIdea(title, kind, notes) {
     return planner.addIdea(title, kind, notes)
-  }
+  },
+
+  thumbnailConcepts: thumbs.thumbnailConcepts,
+  async latestThumbnailConcepts(videoId) {
+    return thumbs.latestConcepts(videoId)
+  },
+  async listThumbnails(videoId) {
+    return thumbs.listThumbnails(videoId)
+  },
+  async addThumbnail(videoId, path, meta) {
+    const file =
+      path ?? (isTest ? null : (await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'Image', extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })).filePaths[0])
+    return file ? thumbs.addThumbnail(videoId, file, meta) : thumbs.listThumbnails(videoId)
+  },
+  async setActiveThumbnail(id) {
+    return thumbs.setActiveThumbnail(id)
+  },
+  async deleteThumbnail(id) {
+    return thumbs.deleteThumbnail(id)
+  },
+  pushThumbnail: thumbs.pushThumbnail,
+  async recentThumbnails() {
+    return db
+      .listVideos()
+      .filter((v) => v.youtubeId && v.privacy === 'public' && v.kind === 'long' && v.thumbnailUrl)
+      .slice(0, 8)
+      .map((v) => ({ title: v.title, url: v.thumbnailUrl! }))
+  },
+  checklist,
+  publish
 }
 
 export function registerIpc(): void {
