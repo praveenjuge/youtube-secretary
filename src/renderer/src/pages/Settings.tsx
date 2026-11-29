@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, useData, cleanError } from '../api'
 import { LinksEditor, VoiceCard } from '../components/LinksAndVoice'
+import { RecordingsCard } from '../components/RecordingsCard'
 
 export function SettingsPage(): React.JSX.Element {
   const { data: auth } = useData(() => api.authStatus(), ['auth'])
@@ -74,6 +75,8 @@ export function SettingsPage(): React.JSX.Element {
           <div className="spacer" style={{ flex: 1 }} />
           <span className={`pill ${auth?.anthropic.ok ? 'green' : 'red'}`}>{auth ? (auth.anthropic.ok ? 'Connected' : 'Not connected') : '…'}</span>
         </div>
+
+        <RecordingsCard />
 
         <div className="section-title">Channel voice</div>
         <VoiceCard />

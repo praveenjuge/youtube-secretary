@@ -1,6 +1,6 @@
 import { dialog, ipcMain, shell, BrowserWindow } from 'electron'
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, extname } from 'node:path'
 import { homedir } from 'node:os'
 import type { Api } from '@shared/api'
 import type { AuthStatus } from '@shared/types'
@@ -10,6 +10,8 @@ import { anthropicStatus } from './ai'
 import { syncChannel, cachedChannel, refreshChannel } from './channel'
 import { changed } from './events'
 import * as meta from './metadata'
+import * as media from './media'
+import * as planner from './planner'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -136,6 +138,46 @@ const handlers: Api = {
   },
   async applyVersion(versionId) {
     return meta.applyVersion(versionId)
+  },
+
+  async toolStatus() {
+    const has = (n: 'ffmpeg' | 'whisper-cli'): boolean => {
+      try {
+        media.bin(n)
+        return true
+      } catch {
+        return false
+      }
+    }
+    return { ffmpeg: has('ffmpeg'), whisper: has('whisper-cli'), model: media.modelPath() }
+  },
+  downloadWhisperModel: media.downloadModel,
+  async setRecordingsFolder(path) {
+    if (path && !existsSync(path)) throw new Error('That folder does not exist.')
+    db.setSettings({ recordingsFolder: path })
+    media.startWatcher()
+    changed('settings')
+    return { found: path ? media.scanFolder(path) : 0 }
+  },
+  async attachFile(videoId, path) {
+    if (!existsSync(path) || !media.VIDEO_EXT.has(extname(path).toLowerCase())) throw new Error('Pick a video file (mp4, mov, m4v, webm, mkv).')
+    const durationS = await media.probeDuration(path).catch(() => null)
+    const v = db.updateVideo(videoId, { filePath: path, durationS, transcript: null, transcriptStatus: 'none' })
+    changed('videos')
+    if (media.modelPath()) void media.transcribe(videoId).catch(() => undefined)
+    return v
+  },
+  transcribe: media.transcribe,
+  async todayBrief() {
+    return planner.todayBrief()
+  },
+  async weekProgress() {
+    return planner.weekProgress()
+  },
+  generateFocus: planner.generateFocus,
+  suggestIdeas: planner.suggestIdeas,
+  async addIdea(title, kind, notes) {
+    return planner.addIdea(title, kind, notes)
   }
 }
 

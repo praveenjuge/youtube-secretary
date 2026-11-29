@@ -5,6 +5,8 @@ import { Jobs } from './components/Jobs'
 import { Library } from './pages/Library'
 import { VideoDetail } from './pages/VideoDetail'
 import { SettingsPage } from './pages/Settings'
+import { Today } from './pages/Today'
+import { Pipeline } from './pages/Pipeline'
 
 export type Route = { page: string; id?: string; tab?: string }
 
@@ -14,12 +16,14 @@ export interface Nav {
 }
 
 const NAV: { page: string; label: string; icon: string; section?: string }[] = [
+  { page: 'today', label: 'Today', icon: '☀', section: 'Secretary' },
+  { page: 'pipeline', label: 'Pipeline', icon: '▦', section: 'Secretary' },
   { page: 'library', label: 'Library', icon: '▤', section: 'Channel' },
   { page: 'settings', label: 'Settings', icon: '⚙', section: 'App' }
 ]
 
 export function App(): React.JSX.Element {
-  const [route, setRoute] = useState<Route>({ page: 'library' })
+  const [route, setRoute] = useState<Route>({ page: 'today' })
   const go = useCallback((r: Route) => setRoute(r), [])
   const nav: Nav = { route, go }
   const { data: channel } = useData(() => api.getChannel(), ['auth', 'videos'])
@@ -40,6 +44,12 @@ export function App(): React.JSX.Element {
       break
     case 'settings':
       body = <SettingsPage />
+      break
+    case 'today':
+      body = <Today nav={nav} />
+      break
+    case 'pipeline':
+      body = <Pipeline nav={nav} />
       break
     default:
       body = <Library nav={nav} />

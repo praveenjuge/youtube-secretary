@@ -9,8 +9,22 @@ import type {
   LinkItem,
   MetadataDraft,
   MetadataVersion,
-  TranscriptSegment
+  TranscriptSegment,
+  TodayBrief,
+  WeekProgress
 } from './types'
+
+export interface ToolStatus {
+  ffmpeg: boolean
+  whisper: boolean
+  model: string | null
+}
+
+export interface IdeaSuggestion {
+  title: string
+  kind: 'long' | 'short'
+  why: string
+}
 
 export interface VoiceProfile {
   summary: string
@@ -57,6 +71,18 @@ export interface Api {
   listVersions(videoId: string): Promise<MetadataVersion[]>
   saveVersion(videoId: string, data: { title: string; description: string; tags: string[] }): Promise<MetadataVersion>
   applyVersion(versionId: string): Promise<Video>
+
+  // Recordings, pipeline, Today
+  toolStatus(): Promise<ToolStatus>
+  downloadWhisperModel(): Promise<string>
+  setRecordingsFolder(path: string | null): Promise<{ found: number }>
+  attachFile(videoId: string, path: string): Promise<Video>
+  transcribe(videoId: string): Promise<TranscriptSegment[]>
+  todayBrief(): Promise<TodayBrief>
+  weekProgress(): Promise<WeekProgress>
+  generateFocus(): Promise<string>
+  suggestIdeas(): Promise<IdeaSuggestion[]>
+  addIdea(title: string, kind: 'long' | 'short', notes?: string): Promise<Video>
 }
 
 export type ApiMethod = keyof Api

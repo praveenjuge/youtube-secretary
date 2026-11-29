@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGES, STAGE_LABELS } from '@shared/types'
-import { api, useData } from '../api'
+import { api, useData, cleanError } from '../api'
 import type { Nav } from '../App'
 import { VideoThumb } from '../components/VideoThumb'
 import { MetadataTab } from '../components/MetadataTab'
@@ -98,6 +98,18 @@ function DetailsTab({ video }: { video: Video }): React.JSX.Element {
           <span>Notes</span>
           <textarea className="textarea" rows={5} value={notes} placeholder="What's this video about? Key points, links to mention…" onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== video.notes && api.updateVideo(video.id, { notes })} />
         </label>
+        {video.transcript && video.transcript.length > 0 && (
+          <details className="card" style={{ marginBottom: 14 }} data-testid="transcript">
+            <summary style={{ fontWeight: 600 }}>Transcript ({video.transcript.length} lines)</summary>
+            <div className="selectable tiny" style={{ maxHeight: 300, overflow: 'auto', marginTop: 8 }}>
+              {video.transcript.map((t, i) => (
+                <div key={i}>
+                  <span className="muted" style={{ fontFamily: 'var(--mono)' }}>{fmtDuration(t.start)}</span> {t.text}
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
         {video.youtubeId && (
           <>
             <div className="section-title">Current description on YouTube</div>
@@ -121,12 +133,8 @@ function DetailsTab({ video }: { video: Video }): React.JSX.Element {
               'Not on YouTube yet'
             )}
           </div>
-          {video.filePath && (
-            <button className="btn small" style={{ marginTop: 8 }} onClick={() => api.revealFile(video.filePath!)}>
-              Show file in Finder
-            </button>
-          )}
         </div>
+        <RecordingCard video={video} />
         {video.audit.length > 0 && (
           <div className="card" data-testid="audit">
             <h3>Could be better</h3>
@@ -138,6 +146,47 @@ function DetailsTab({ video }: { video: Video }): React.JSX.Element {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+function RecordingCard({ video }: { video: Video }): React.JSX.Element {
+  const [error, setError] = useState<string | null>(null)
+  const act = async (fn: () => Promise<unknown>): Promise<void> => {
+    setError(null)
+    try {
+      await fn()
+    } catch (e) {
+      setError(cleanError(e))
+    }
+  }
+  const attach = (): Promise<void> =>
+    act(async () => {
+      const f = await api.pickFile([{ name: 'Video', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv'] }])
+      if (f) await api.attachFile(video.id, f)
+    })
+  const status = { none: 'No transcript', running: 'Transcribing…', done: 'Transcript ready', error: 'Transcription failed' }[video.transcriptStatus]
+  return (
+    <div className="card" data-testid="recording-card">
+      <h3>Recording</h3>
+      {error && <div className="error">{error}</div>}
+      {video.filePath ? (
+        <>
+          <div className="tiny selectable" style={{ wordBreak: 'break-all' }}>{video.filePath}</div>
+          <div className="tiny muted" style={{ margin: '6px 0' }} data-testid="transcript-status">{status}</div>
+          <div className="row">
+            <button className="btn small" onClick={() => api.revealFile(video.filePath!)}>Show in Finder</button>
+            <button className="btn small" disabled={video.transcriptStatus === 'running'} onClick={() => act(() => api.transcribe(video.id))} data-testid="transcribe">
+              {video.transcriptStatus === 'done' ? 'Transcribe again' : 'Transcribe'}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="tiny muted" style={{ marginBottom: 6 }}>{video.youtubeId ? 'Not needed for published videos: Claude uses YouTube captions.' : 'No file yet.'}</div>
+          <button className="btn small" onClick={attach}>Attach video file</button>
+        </>
+      )}
     </div>
   )
 }
