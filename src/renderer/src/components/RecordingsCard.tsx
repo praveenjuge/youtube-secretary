@@ -57,6 +57,23 @@ export function RecordingsCard(): React.JSX.Element {
         </div>
         <div className="row">
           <div>
+            <strong>Blog folder</strong>
+            <div className="tiny muted">Where “Write blog post” saves markdown and screenshots.</div>
+            <div className="tiny selectable" style={{ marginTop: 4 }}>{settings?.blogFolder ?? '~/Documents/YouTube Secretary/Blog'}</div>
+          </div>
+          <span style={{ flex: 1 }} />
+          <button
+            className="btn"
+            onClick={async () => {
+              const f = await api.pickFolder()
+              if (f) await api.setSettings({ blogFolder: f })
+            }}
+          >
+            Change
+          </button>
+        </div>
+        <div className="row">
+          <div>
             <strong>Transcription</strong>
             <div className="tiny muted">
               ffmpeg {tools?.ffmpeg ? '✓' : '✗'} · whisper-cli {tools?.whisper ? '✓' : '✗'} · model {tools?.model ? '✓' : 'not downloaded'}

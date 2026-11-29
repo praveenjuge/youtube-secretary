@@ -21,7 +21,8 @@ import type {
   CommentItem,
   AnalyticsSummary,
   WeeklyReport,
-  ActivityEntry
+  ActivityEntry,
+  CrossPost
 } from './types'
 
 export interface ToolStatus {
@@ -130,6 +131,14 @@ export interface Api {
   listActivity(): Promise<ActivityEntry[]>
   undoActivity(id: string): Promise<void>
   sidebarCounts(): Promise<{ comments: number; ideas: number; refresh: number }>
+
+  // Creator tools
+  writeScript(videoId: string, mode: 'outline' | 'script'): Promise<Video>
+  planRecordingDay(ids: string[], recordOn: string): Promise<{ planned: { id: string; title: string; publishAt: string }[] }>
+  recordingDay(): Promise<{ date: string; ids: string[] } | null>
+  crossPost(videoId: string): Promise<CrossPost[]>
+  latestCrossPosts(videoId: string): Promise<CrossPost[] | null>
+  blogPost(videoId: string): Promise<{ folder: string; file: string }>
 }
 
 export type ApiMethod = keyof Api

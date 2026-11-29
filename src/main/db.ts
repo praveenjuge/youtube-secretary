@@ -109,6 +109,40 @@ CREATE TABLE IF NOT EXISTS reports (
   body TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS competitors (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  handle TEXT NOT NULL,
+  thumbnail_url TEXT,
+  subscribers INTEGER NOT NULL DEFAULT 0,
+  videos TEXT NOT NULL DEFAULT '[]',
+  synced_at TEXT
+);
+CREATE TABLE IF NOT EXISTS ab_tests (
+  id TEXT PRIMARY KEY,
+  video_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  variants TEXT NOT NULL,
+  current INTEGER NOT NULL DEFAULT 0,
+  rotate_days INTEGER NOT NULL DEFAULT 3,
+  status TEXT NOT NULL DEFAULT 'running',
+  periods TEXT NOT NULL DEFAULT '[]',
+  started_at TEXT NOT NULL,
+  rotated_at TEXT NOT NULL,
+  winner INTEGER
+);
+CREATE TABLE IF NOT EXISTS trends (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  url TEXT NOT NULL,
+  source TEXT NOT NULL,
+  idea_title TEXT NOT NULL,
+  idea_kind TEXT NOT NULL,
+  why TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  found_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -120,7 +154,14 @@ export function openDb(dir: string): DatabaseSync {
   db = new DatabaseSync(join(dir, 'secretary.db'))
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;')
   db.exec(SCHEMA)
+  migrate()
   return db
+}
+
+/** Adds columns introduced after the first release. */
+function migrate(): void {
+  const cols = new Set((db.prepare('PRAGMA table_info(videos)').all() as { name: string }[]).map((c) => c.name))
+  if (!cols.has('script')) db.exec("ALTER TABLE videos ADD COLUMN script TEXT NOT NULL DEFAULT ''")
 }
 
 export function getDb(): DatabaseSync {
@@ -154,6 +195,7 @@ function rowToVideo(r: Row): Video {
     transcript: r.transcript ? (JSON.parse(r.transcript as string) as TranscriptSegment[]) : null,
     transcriptStatus: r.transcript_status as Video['transcriptStatus'],
     notes: r.notes as string,
+    script: (r.script as string) ?? '',
     audit: JSON.parse(r.audit as string) as AuditIssue[],
     auditScore: r.audit_score as number,
     createdAt: r.created_at as string,
@@ -212,6 +254,7 @@ const PATCH_COLUMNS: Record<string, string> = {
   privacy: 'privacy',
   scheduledAt: 'scheduled_at',
   notes: 'notes',
+  script: 'script',
   kind: 'kind',
   parentId: 'parent_id',
   filePath: 'file_path',
@@ -317,7 +360,11 @@ export const DEFAULT_SETTINGS: Settings = {
   autoApplyLowRisk: true,
   footerTemplate: '',
   whisperModelPath: null,
-  notifications: true
+  notifications: true,
+  blogFolder: null,
+  recordingTime: '16:00',
+  useCalendar: false,
+  trendTopics: 'Figma, shadcn/ui, Tailwind CSS, design systems, AI coding tools (Claude Code, Cursor, Codex), UI design'
 }
 
 export function getSettings(): Settings {

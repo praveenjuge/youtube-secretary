@@ -42,6 +42,7 @@ function List({ title, items, nav, empty }: { title: string; items: Video[]; nav
 
 export function Today({ nav }: { nav: Nav }): React.JSX.Element {
   const { data: b, error } = useData(() => api.todayBrief(), ['videos', 'comments', 'settings'])
+  const { data: rec } = useData(() => api.recordingDay(), ['videos'])
   const [focus, setFocus] = useState<string | null>(null)
   const [focusBusy, setFocusBusy] = useState(false)
   const [focusError, setFocusError] = useState<string | null>(null)
@@ -107,6 +108,14 @@ export function Today({ nav }: { nav: Nav }): React.JSX.Element {
                 <div className="muted tiny">{b.openQuestions} questions</div>
               </button>
             </div>
+            {rec && (
+              <div className="card row" style={{ marginTop: 14 }} data-testid="recording-day">
+                <span className="pill blue">Recording day</span>
+                <span>
+                  {new Date(rec.date).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}: {rec.ids.length} videos with outlines ready
+                </span>
+              </div>
+            )}
             {b.gaps.length > 0 && (
               <div className="card" style={{ marginTop: 14 }} data-testid="gaps">
                 {b.gaps.map((g) => (

@@ -1,4 +1,6 @@
-import { FileText, PenLine, Image as ImageIcon, Scissors, Upload, ArrowLeft, ExternalLink } from 'vadivam-react'
+import { FileText, PenLine, Image as ImageIcon, Scissors, Upload, ArrowLeft, ExternalLink, NotebookPen, Share2 } from 'vadivam-react'
+import { ScriptTab } from '../components/ScriptTab'
+import { ShareTab } from '../components/ShareTab'
 import { useEffect, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGES, STAGE_LABELS } from '@shared/types'
@@ -13,10 +15,12 @@ import { fmtDate, fmtDuration, fmtNum, fromLocalInput, toLocalInput } from '../u
 
 const TABS: [string, string, typeof FileText][] = [
   ['details', 'Details', FileText],
+  ['script', 'Script', NotebookPen],
   ['metadata', 'Title & description', PenLine],
   ['thumbnails', 'Thumbnail', ImageIcon],
   ['shorts', 'Shorts', Scissors],
-  ['publish', 'Publish', Upload]
+  ['publish', 'Publish', Upload],
+  ['share', 'Share', Share2]
 ]
 
 export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.Element {
@@ -49,6 +53,8 @@ export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.El
           ))}
         </div>
         {tab === 'details' && <DetailsTab video={video} />}
+        {tab === 'script' && <ScriptTab video={video} />}
+        {tab === 'share' && <ShareTab video={video} />}
         {tab === 'metadata' && <MetadataTab video={video} />}
         {tab === 'thumbnails' && <ThumbnailsTab video={video} />}
         {tab === 'publish' && <PublishTab video={video} />}

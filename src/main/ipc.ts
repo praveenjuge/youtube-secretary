@@ -18,6 +18,7 @@ import * as shorts from './shorts'
 import * as comments from './comments'
 import * as report from './report'
 import * as refresh from './refresh'
+import * as creator from './creator'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -269,7 +270,18 @@ const handlers: Api = {
       ideas: one("SELECT COUNT(*) n FROM videos WHERE youtube_id IS NULL AND stage IN ('idea','scripted')"),
       refresh: refresh.refreshQueue().filter((v) => v.audit.some((i) => i.autoFixable)).length
     }
-  }
+  },
+
+  writeScript: creator.writeScript,
+  planRecordingDay: creator.planRecordingDay,
+  async recordingDay() {
+    return creator.recordingDay()
+  },
+  crossPost: creator.crossPost,
+  async latestCrossPosts(videoId) {
+    return creator.latestCrossPosts(videoId)
+  },
+  blogPost: creator.blogPost
 }
 
 export function registerIpc(): void {

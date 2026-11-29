@@ -1,4 +1,5 @@
-import { Sparkles, Kanban, CalendarDays } from 'vadivam-react'
+import { Sparkles, Kanban, CalendarDays, Clapperboard } from 'vadivam-react'
+import { PlanDay } from '../components/PlanDay'
 import { useMemo, useState } from 'react'
 import type { Stage, Video } from '@shared/types'
 import { STAGES, STAGE_LABELS } from '@shared/types'
@@ -16,6 +17,7 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
   const [ideas, setIdeas] = useState<IdeaSuggestion[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [planning, setPlanning] = useState(false)
 
   const add = async (): Promise<void> => {
     if (!title.trim()) return
@@ -61,6 +63,9 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
           <option value="long">Long</option>
           <option value="short">Short</option>
         </select>
+        <button className="btn" onClick={() => setPlanning(true)} data-testid="plan-day-open">
+          <Clapperboard /> Plan recording day
+        </button>
         <button className="btn" onClick={suggest} disabled={busy} data-testid="suggest-ideas">
           <Sparkles />
           {busy ? 'Thinking…' : 'Suggest ideas'}
@@ -97,6 +102,7 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
             ))}
           </div>
         )}
+        {planning && <PlanDay videos={videos ?? []} onClose={() => setPlanning(false)} />}
         {view === 'board' ? <Board videos={videos ?? []} nav={nav} /> : <Calendar videos={videos ?? []} nav={nav} />}
       </div>
     </>

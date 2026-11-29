@@ -636,3 +636,46 @@ label.field > span {
   align-items: center;
   gap: 6px;
 }
+
+/* Teleprompter -------------------------------------------------------------------- */
+
+.prompter {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.prompter-bar {
+  padding: 40px 20px 10px;
+  color: rgba(255, 255, 255, 0.7);
+  -webkit-app-region: drag;
+}
+
+.prompter-bar button {
+  -webkit-app-region: no-drag;
+}
+
+.prompter-text {
+  flex: 1;
+  overflow: auto;
+  padding: 0 12%;
+  font-size: 44px;
+  line-height: 1.35;
+  font-weight: 600;
+  user-select: none;
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+.prompter-text p {
+  margin: 0 0 18px;
+}
+
+.prompter .btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: none;
+}

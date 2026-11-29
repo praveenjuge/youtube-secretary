@@ -48,6 +48,7 @@ export interface Video {
   transcript: TranscriptSegment[] | null
   transcriptStatus: 'none' | 'running' | 'done' | 'error'
   notes: string
+  script: string
   audit: AuditIssue[]
   auditScore: number
   createdAt: string
@@ -55,7 +56,7 @@ export interface Video {
 }
 
 export type VideoPatch = Partial<
-  Pick<Video, 'title' | 'description' | 'tags' | 'stage' | 'privacy' | 'scheduledAt' | 'notes' | 'kind' | 'parentId' | 'filePath'>
+  Pick<Video, 'title' | 'description' | 'tags' | 'stage' | 'privacy' | 'scheduledAt' | 'notes' | 'script' | 'kind' | 'parentId' | 'filePath'>
 >
 
 export interface NewVideoInput {
@@ -184,6 +185,11 @@ export interface Settings {
   footerTemplate: string
   whisperModelPath: string | null
   notifications: boolean
+  blogFolder: string | null
+  /** Preferred recording time, HH:MM local. */
+  recordingTime: string
+  useCalendar: boolean
+  trendTopics: string
 }
 
 export interface AuthStatus {
@@ -262,3 +268,9 @@ export type AppEvent =
   | { type: 'data-changed'; scope: 'videos' | 'comments' | 'settings' | 'auth' | 'reports' | 'activity' }
   | { type: 'job'; job: Job }
   | { type: 'navigate'; path: string }
+
+export interface CrossPost {
+  platform: 'X' | 'LinkedIn' | 'Instagram' | 'TikTok'
+  text: string
+  hashtags: string[]
+}
