@@ -15,7 +15,9 @@ import type {
   Thumbnail,
   ThumbnailConcept,
   ChecklistItem,
-  PublishInput
+  PublishInput,
+  ClipSuggestion,
+  ShortClip
 } from './types'
 
 export interface ToolStatus {
@@ -99,6 +101,14 @@ export interface Api {
   recentThumbnails(): Promise<{ title: string; url: string }[]>
   checklist(videoId: string): Promise<ChecklistItem[]>
   publish(input: PublishInput): Promise<{ video: Video; warning: string | null }>
+
+  // Shorts workshop
+  suggestClips(parentId: string): Promise<ClipSuggestion[]>
+  latestClipSuggestions(parentId: string): Promise<ClipSuggestion[] | null>
+  listClips(parentId: string): Promise<ShortClip[]>
+  saveClip(clip: Pick<ShortClip, 'parentId' | 'start' | 'end' | 'title' | 'hook'> & Partial<Pick<ShortClip, 'id' | 'cropX' | 'captions'>>): Promise<ShortClip[]>
+  deleteClip(id: string): Promise<ShortClip[]>
+  exportClip(id: string): Promise<ShortClip>
 }
 
 export type ApiMethod = keyof Api

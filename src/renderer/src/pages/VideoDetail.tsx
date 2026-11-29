@@ -7,12 +7,14 @@ import { VideoThumb } from '../components/VideoThumb'
 import { MetadataTab } from '../components/MetadataTab'
 import { ThumbnailsTab } from '../components/ThumbnailsTab'
 import { PublishTab } from '../components/PublishTab'
+import { ShortsTab } from '../components/ShortsTab'
 import { fmtDate, fmtDuration, fmtNum, fromLocalInput, toLocalInput } from '../utils'
 
 const TABS: [string, string][] = [
   ['details', 'Details'],
   ['metadata', 'Title & description'],
   ['thumbnails', 'Thumbnail'],
+  ['shorts', 'Shorts'],
   ['publish', 'Publish']
 ]
 
@@ -48,6 +50,7 @@ export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.El
         {tab === 'metadata' && <MetadataTab video={video} />}
         {tab === 'thumbnails' && <ThumbnailsTab video={video} />}
         {tab === 'publish' && <PublishTab video={video} />}
+        {tab === 'shorts' && <ShortsTab video={video} nav={nav} />}
       </div>
     </>
   )

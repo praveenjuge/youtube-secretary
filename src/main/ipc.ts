@@ -14,6 +14,7 @@ import * as media from './media'
 import * as planner from './planner'
 import * as thumbs from './thumbs'
 import { checklist, publish } from './publish'
+import * as shorts from './shorts'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -209,7 +210,22 @@ const handlers: Api = {
       .map((v) => ({ title: v.title, url: v.thumbnailUrl! }))
   },
   checklist,
-  publish
+  publish,
+
+  suggestClips: shorts.suggestClips,
+  async latestClipSuggestions(parentId) {
+    return shorts.latestClipSuggestions(parentId)
+  },
+  async listClips(parentId) {
+    return shorts.listClips(parentId)
+  },
+  async saveClip(clip) {
+    return shorts.saveClip(clip)
+  },
+  async deleteClip(id) {
+    return shorts.deleteClip(id)
+  },
+  exportClip: shorts.exportClip
 }
 
 export function registerIpc(): void {
