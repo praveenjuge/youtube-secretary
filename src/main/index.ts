@@ -1,52 +1,33 @@
-import { app, BrowserWindow, protocol, net, nativeTheme } from 'electron'
+import { app, protocol, net, nativeTheme } from 'electron'
 import { join, extname } from 'node:path'
-import { pathToFileURL, fileURLToPath } from 'node:url'
+import { pathToFileURL } from 'node:url'
 import { openDb } from './db'
+import { createWindow, openSettings, mainWindow } from './windows'
 import { registerIpc } from './ipc'
 import { startWatcher } from './media'
 import { startSecretary, refreshTray } from './secretary'
 import { onDataChanged } from './events'
-
-const here = fileURLToPath(new URL('.', import.meta.url))
+import { buildMenu } from './menu'
+import { startUpdater } from './updater'
 
 app.setName('YouTube Secretary')
 app.setPath('userData', process.env.YTS_USER_DATA ?? join(app.getPath('appData'), 'YouTube Secretary'))
 
-protocol.registerSchemesAsPrivileged([
-  { scheme: 'media', privileges: { secure: true, supportFetchAPI: true, stream: true, bypassCSP: false } }
-])
+protocol.registerSchemesAsPrivileged([{ scheme: 'media', privileges: { secure: true, supportFetchAPI: true, stream: true, bypassCSP: false } }])
 
 const MEDIA_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp4', '.mov', '.m4v', '.webm'])
-
-function createWindow(): BrowserWindow {
-  const win = new BrowserWindow({
-    width: 1320,
-    height: 860,
-    minWidth: 980,
-    minHeight: 620,
-    show: false,
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 18, y: 18 },
-    vibrancy: 'sidebar',
-    visualEffectState: 'followWindow',
-    backgroundColor: '#00000000',
-    webPreferences: {
-      preload: join(here, '../preload/index.cjs'),
-      sandbox: true,
-      contextIsolation: true
-    }
-  })
-  win.once('ready-to-show', () => {
-    if (process.env.YTS_E2E !== '1') win.show()
-  })
-  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else void win.loadFile(join(here, '../renderer/index.html'))
-  return win
-}
-
 app.whenReady().then(() => {
   nativeTheme.themeSource = 'system'
   openDb(app.getPath('userData'))
+
+  app.setAboutPanelOptions({
+    applicationName: 'YouTube Secretary',
+    applicationVersion: app.getVersion(),
+    version: '',
+    copyright: `© ${new Date().getFullYear()} Praveen Juge`,
+    credits: 'Plans, scripts, titles, thumbnails, Shorts, uploads, comments and analytics for your YouTube channel. Powered by Claude.',
+    website: 'https://github.com/praveenjuge/youtube-secretary'
+  })
 
   // media://<encoded absolute path> serves local thumbnails, clips and frames to the renderer.
   protocol.handle('media', (req) => {
@@ -56,12 +37,16 @@ app.whenReady().then(() => {
   })
 
   registerIpc()
+  buildMenu(openSettings)
   createWindow()
   startWatcher()
   startSecretary()
+  startUpdater()
   onDataChanged(refreshTray)
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    const main = mainWindow()
+    if (main) main.show()
+    else createWindow()
   })
 })
 

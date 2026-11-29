@@ -1,6 +1,6 @@
 import { Sparkles, Kanban, CalendarDays, Clapperboard } from 'vadivam-react'
 import { PlanDay } from '../components/PlanDay'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Stage, Video } from '@shared/types'
 import { STAGES, STAGE_LABELS } from '@shared/types'
 import type { IdeaSuggestion } from '@shared/api'
@@ -18,6 +18,12 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [planning, setPlanning] = useState(false)
+  const ideaInput = useRef<HTMLInputElement>(null)
+  // Menu commands: File › New Idea (⌘N) and Plan Recording Day (⇧⌘R).
+  useEffect(() => {
+    if (nav.route.id === 'new-idea') ideaInput.current?.focus()
+    if (nav.route.id === 'plan-day') setPlanning(true)
+  }, [nav.route])
 
   const add = async (): Promise<void> => {
     if (!title.trim()) return
@@ -57,6 +63,7 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && add()}
+          ref={ideaInput}
           data-testid="new-idea"
         />
         <select className="select" style={{ width: 90 }} value={kind} onChange={(e) => setKind(e.target.value as 'long' | 'short')}>

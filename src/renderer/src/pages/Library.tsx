@@ -1,5 +1,5 @@
 import { RefreshCw } from 'vadivam-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGE_LABELS } from '@shared/types'
 import { api, useData, cleanError } from '../api'
@@ -15,6 +15,11 @@ export function Library({ nav }: { nav: Nav }): React.JSX.Element {
   const [q, setQ] = useState('')
   const [syncError, setSyncError] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
+  // File › Sync Channel (⌘R)
+  useEffect(() => {
+    if (nav.route.id === 'sync') void sync()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nav.route])
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()

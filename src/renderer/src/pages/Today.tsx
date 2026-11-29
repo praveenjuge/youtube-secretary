@@ -1,4 +1,5 @@
 import { Plus, Sparkles, AlarmClock } from 'vadivam-react'
+import { SetupCard } from '../components/SetupCard'
 import { useEffect, useRef, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGE_LABELS } from '@shared/types'
@@ -82,6 +83,7 @@ export function Today({ nav }: { nav: Nav }): React.JSX.Element {
       </div>
       <div className="content">
         {error && <div className="error">{error}</div>}
+        <SetupCard nav={nav} />
         <div className="card" style={{ marginBottom: 16, background: 'var(--accent-soft)', boxShadow: 'none' }} data-testid="focus">
           <div className="row">
             <Sparkles style={{ color: 'var(--accent)' }} />

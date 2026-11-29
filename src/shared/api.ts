@@ -29,7 +29,8 @@ import type {
   AbTest,
   AbVariantResult,
   TrendItem,
-  RecordingSlot
+  RecordingSlot,
+  UpdateState
 } from './types'
 
 export interface CompetitorGaps {
@@ -174,6 +175,13 @@ export interface Api {
   dismissTrend(id: string): Promise<void>
   trendToIdea(id: string): Promise<void>
   recordingSlot(): Promise<RecordingSlot | null>
+
+  // App
+  appInfo(): Promise<{ version: string; packaged: boolean; dataFolder: string }>
+  updateState(): Promise<UpdateState>
+  checkForUpdates(): Promise<UpdateState>
+  openSettings(): Promise<void>
+  revealDataFolder(): Promise<void>
 }
 
 export type ApiMethod = keyof Api

@@ -17,3 +17,12 @@ export async function launch(): Promise<{ app: ElectronApplication; page: Page; 
   await page.waitForSelector('.sidebar')
   return { app, page, dataDir }
 }
+
+/** Opens the ⌘, Settings window and returns its page. */
+export async function openSettings(app: ElectronApplication, page: Page): Promise<Page> {
+  const existing = app.windows().find((w) => w.url().endsWith('#settings'))
+  if (existing) return existing
+  const [win] = await Promise.all([app.waitForEvent('window'), page.getByTestId('nav-settings').click()])
+  await win.waitForSelector('.prefs')
+  return win
+}

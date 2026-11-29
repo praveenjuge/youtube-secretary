@@ -3,7 +3,7 @@ import { launch } from './helpers'
 
 test('Vadivam icons, sidebar badges and the ⌘K palette', async () => {
   const { app, page } = await launch()
-  await expect(page.locator('.side-item svg')).toHaveCount(12)
+  await expect(page.locator('.side-item svg')).toHaveCount(11)
   await page.keyboard.press('Meta+k')
   await expect(page.getByTestId('palette')).toBeVisible()
   await page.keyboard.type('Record a Figma MCP video')

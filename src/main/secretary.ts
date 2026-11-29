@@ -1,6 +1,7 @@
-import { app, BrowserWindow, Menu, Notification, Tray, nativeImage } from 'electron'
+import { app, Menu, Notification, Tray, nativeImage } from 'electron'
 import { resourcePath } from './paths'
 import * as db from './db'
+import { mainWindow } from './windows'
 import { todayBrief } from './planner'
 import { syncComments } from './comments'
 import { weeklyReport } from './report'
@@ -14,7 +15,7 @@ let tray: Tray | null = null
 let timer: NodeJS.Timeout | null = null
 
 function show(path?: string): void {
-  const w = BrowserWindow.getAllWindows()[0]
+  const w = mainWindow()
   if (!w) return
   w.show()
   w.focus()

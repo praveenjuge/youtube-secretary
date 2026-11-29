@@ -268,6 +268,7 @@ export type AppEvent =
   | { type: 'data-changed'; scope: 'videos' | 'comments' | 'settings' | 'auth' | 'reports' | 'activity' }
   | { type: 'job'; job: Job }
   | { type: 'navigate'; path: string }
+  | { type: 'update'; state: UpdateState }
 
 export interface CrossPost {
   platform: 'X' | 'LinkedIn' | 'Instagram' | 'TikTok'
@@ -357,4 +358,15 @@ export interface RecordingSlot {
   source: 'calendar' | 'preferred'
   calendarError: string | null
   urgency: { level: 0 | 1 | 2 | 3; daysSinceUpload: number; staleTitles: string[]; message: string }
+}
+
+export interface UpdateState {
+  status: 'idle' | 'checking' | 'downloading' | 'ready' | 'error'
+  /** Installed version. */
+  version: string
+  /** Version being downloaded or ready to install. */
+  available: string | null
+  progress: number
+  error: string | null
+  checkedAt: string | null
 }

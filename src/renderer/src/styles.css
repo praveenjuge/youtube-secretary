@@ -679,3 +679,253 @@ label.field > span {
   color: #fff;
   box-shadow: none;
 }
+
+/* Polish ------------------------------------------------------------------------------ */
+
+:root {
+  --card-border: rgba(0, 0, 0, 0.07);
+  --group: rgba(255, 255, 255, 0.72);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card-border: rgba(255, 255, 255, 0.07);
+    --group: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Let the window's sidebar vibrancy show through. */
+.sidebar {
+  background: transparent;
+}
+
+.card {
+  box-shadow: none;
+  border: 1px solid var(--card-border);
+}
+
+.btn {
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  font-weight: 500;
+}
+
+.btn.primary {
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+
+.toolbar h1 {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.stat {
+  font-variant-numeric: tabular-nums;
+}
+
+.side-item {
+  height: 28px;
+  font-size: 13px;
+}
+
+.side-item.active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  .side-item.active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.icon-btn {
+  -webkit-app-region: no-drag;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.icon-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.update-pill {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* Settings window ------------------------------------------------------------------------ */
+
+html[data-window='settings'] body {
+  background: transparent;
+}
+
+.prefs {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.prefs-toolbar {
+  -webkit-app-region: drag;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding: 34px 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.prefs-tab {
+  -webkit-app-region: no-drag;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 78px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+.prefs-tab:hover {
+  background: var(--hover);
+}
+
+.prefs-tab.on {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+.prefs-tab.on span {
+  color: var(--text);
+}
+
+.prefs-body {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 28px 32px;
+  background: var(--bg-2);
+}
+
+@media (prefers-color-scheme: dark) {
+  .prefs-body {
+    background: rgba(0, 0, 0, 0.15);
+  }
+}
+
+.form-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 16px 4px 6px;
+}
+
+.form-title:first-child {
+  margin-top: 0;
+}
+
+.form-group {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.form-row + .form-row {
+  border-top: 1px solid var(--line);
+}
+
+.form-row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.num-input {
+  width: 64px;
+  text-align: right;
+}
+
+.prefs-body .section-title {
+  display: none;
+}
+
+/* macOS-style switch */
+input.switch {
+  appearance: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(120, 120, 128, 0.32);
+  position: relative;
+  transition: background 0.15s;
+  cursor: default;
+  flex: none;
+}
+
+input.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+input.switch:checked {
+  background: var(--accent);
+}
+
+input.switch:checked::after {
+  transform: translateX(14px);
+}

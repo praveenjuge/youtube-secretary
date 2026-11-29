@@ -1,8 +1,32 @@
 {
   "name": "youtube-secretary",
+  "productName": "YouTube Secretary",
   "version": "0.1.0",
+  "description": "A native macOS secretary for your YouTube channel: plans, scripts, titles, thumbnails, Shorts, uploads, comments and analytics, powered by Claude.",
+  "author": {
+    "name": "Praveen Juge",
+    "url": "https://praveenjuge.com"
+  },
+  "homepage": "https://github.com/praveenjuge/youtube-secretary",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/praveenjuge/youtube-secretary.git"
+  },
+  "bugs": {
+    "url": "https://github.com/praveenjuge/youtube-secretary/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "youtube",
+    "youtube-shorts",
+    "creator",
+    "electron",
+    "macos",
+    "claude",
+    "anthropic",
+    "productivity"
+  ],
   "private": true,
-  "description": "Personal Electron app that manages my YouTube channel",
   "main": "./out/main/index.js",
   "type": "module",
   "scripts": {
@@ -17,6 +41,7 @@
     "@anthropic-ai/sdk": "^1.14.0",
     "@googleapis/youtube": "^40.1.0",
     "@googleapis/youtubeanalytics": "^11.0.1",
+    "electron-updater": "^6.8.11",
     "google-auth-library": "^11.3.4",
     "vadivam-react": "^0.0.82",
     "zod": "^4.6.7"
@@ -35,8 +60,6 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
   },
-  "productName": "YouTube Secretary",
-  "author": "Praveen Juge",
   "build": {
     "appId": "com.praveenjuge.youtube-secretary",
     "productName": "YouTube Secretary",
@@ -79,11 +102,39 @@
       "notarize": false,
       "extendInfo": {
         "NSAppleEventsUsageDescription": "YouTube Secretary opens its calendar helper to find free time.",
-        "LSApplicationCategoryType": "public.app-category.productivity"
-      }
+        "LSApplicationCategoryType": "public.app-category.productivity",
+        "NSHumanReadableCopyright": "Copyright \u00a9 2026 Praveen Juge"
+      },
+      "minimumSystemVersion": "14.0",
+      "darkModeSupport": true
     },
     "dmg": {
-      "title": "YouTube Secretary"
-    }
+      "title": "YouTube Secretary",
+      "contents": [
+        {
+          "x": 150,
+          "y": 200
+        },
+        {
+          "x": 450,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 600,
+        "height": 400
+      }
+    },
+    "copyright": "Copyright \u00a9 2026 Praveen Juge",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "praveenjuge",
+        "repo": "youtube-secretary",
+        "releaseType": "release"
+      }
+    ]
   }
 }

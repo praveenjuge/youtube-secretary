@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { launch } from './helpers'
+import { launch, openSettings } from './helpers'
 
 test.skip(process.env.YTS_REAL_DATA !== '1', 'needs real signed-in app data')
 
@@ -15,9 +15,10 @@ test('voice profile, Claude metadata draft, and apply/restore on a private video
   expect(links.length).toBeGreaterThan(0)
 
   // Voice profile through the UI
-  await page.getByTestId('nav-settings').click()
-  await page.getByTestId('build-voice').click()
-  await expect(page.getByTestId('voice')).toContainText('Title patterns', { timeout: 240_000 })
+  const settings = await openSettings(app, page)
+  await settings.getByTestId('pane-writing').click()
+  await settings.getByTestId('build-voice').click()
+  await expect(settings.getByTestId('voice')).toContainText('Title patterns', { timeout: 240_000 })
 
   // Draft metadata for the most recent public long video
   const videos = await call<{ id: string; title: string; youtubeId: string; privacy: string; kind: string; publishedAt: string }[]>('listVideos')

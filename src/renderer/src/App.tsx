@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { VadivamProvider, Sun, Kanban, MessageSquareText, Library as LibraryIcon, RefreshCw, ChartColumn, Activity as ActivityIcon, Settings, Search, Telescope, Hash, FlaskConical, Radar } from 'vadivam-react'
+import { VadivamProvider, Sun, Kanban, MessageSquareText, Library as LibraryIcon, RefreshCw, ChartColumn, Activity as ActivityIcon, Settings, Search, Telescope, Hash, FlaskConical, Radar, Download } from 'vadivam-react'
 import { Trends } from './pages/Trends'
 import { Competitors, Keywords, Tests } from './pages/Growth'
-import type { AppEvent } from '@shared/types'
+import type { AppEvent, UpdateState } from '@shared/types'
 import { api, useData, useEvent } from './api'
 import { Jobs } from './components/Jobs'
 import { CommandPalette } from './components/CommandPalette'
 import { Library } from './pages/Library'
 import { VideoDetail } from './pages/VideoDetail'
-import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
 import { Pipeline } from './pages/Pipeline'
 import { Comments } from './pages/Comments'
@@ -35,13 +34,13 @@ export const NAV: { page: string; label: string; icon: IconType; section: string
   { page: 'competitors', label: 'Competitors', icon: Telescope, section: 'Growth' },
   { page: 'keywords', label: 'Keywords', icon: Hash, section: 'Growth' },
   { page: 'tests', label: 'A/B tests', icon: FlaskConical, section: 'Growth' },
-  { page: 'activity', label: 'Activity', icon: ActivityIcon, section: 'App' },
-  { page: 'settings', label: 'Settings', icon: Settings, section: 'App' }
+  { page: 'activity', label: 'Activity', icon: ActivityIcon, section: 'App' }
 ]
 
 export function App(): React.JSX.Element {
   const [route, setRoute] = useState<Route>({ page: 'today' })
   const [palette, setPalette] = useState(false)
+  const [update, setUpdate] = useState<UpdateState | null>(null)
   const go = useCallback((r: Route) => setRoute(r), [])
   const nav: Nav = { route, go }
   const { data: channel } = useData(() => api.getChannel(), ['auth', 'videos'])
@@ -50,9 +49,11 @@ export function App(): React.JSX.Element {
   useEvent(
     useCallback((e: AppEvent) => {
       if (e.type === 'navigate') {
+        if (e.path === 'palette') return setPalette(true)
         const [page, id] = e.path.split('/')
         setRoute({ page, id })
       }
+      if (e.type === 'update') setUpdate(e.state)
     }, [])
   )
 
@@ -71,9 +72,6 @@ export function App(): React.JSX.Element {
   switch (route.page) {
     case 'video':
       body = <VideoDetail nav={nav} id={route.id!} />
-      break
-    case 'settings':
-      body = <SettingsPage />
       break
     case 'today':
       body = <Today nav={nav} />
@@ -139,17 +137,21 @@ export function App(): React.JSX.Element {
             )
           })}
           <div className="side-footer">
-            {channel ? (
-              <div className="row" style={{ gap: 8 }}>
-                {channel.thumbnailUrl && <img src={channel.thumbnailUrl} alt="" className="avatar" />}
-                <div style={{ minWidth: 0 }}>
-                  <strong>{channel.title}</strong>
-                  <div className="muted">{channel.subscribers.toLocaleString()} subscribers</div>
-                </div>
-              </div>
-            ) : (
-              'Not connected to YouTube'
+            {update?.status === 'ready' && (
+              <button className="update-pill" onClick={() => api.checkForUpdates()} data-testid="update-ready">
+                <Download size={14} /> Restart to update to {update.available}
+              </button>
             )}
+            <div className="row" style={{ gap: 8 }}>
+              {channel?.thumbnailUrl && <img src={channel.thumbnailUrl} alt="" className="avatar" />}
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <strong>{channel?.title ?? 'Not connected'}</strong>
+                <div className="muted">{channel ? `${channel.subscribers.toLocaleString()} subscribers` : 'Connect YouTube in Settings'}</div>
+              </div>
+              <button className="icon-btn" title="Settings (⌘,)" onClick={() => api.openSettings()} data-testid="nav-settings">
+                <Settings />
+              </button>
+            </div>
           </div>
         </nav>
         <main className="main">{body}</main>

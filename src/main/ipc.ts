@@ -23,6 +23,9 @@ import * as growth from './growth'
 import * as insights from './insights'
 import * as trends from './trends'
 import { recordingSlot } from './reminders'
+import { updateState, checkForUpdates } from './updater'
+import { openSettings } from './windows'
+import { app } from 'electron'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -328,7 +331,21 @@ const handlers: Api = {
   async trendToIdea(id) {
     trends.trendToIdea(id)
   },
-  recordingSlot
+  recordingSlot,
+
+  async appInfo() {
+    return { version: app.getVersion(), packaged: app.isPackaged, dataFolder: app.getPath('userData') }
+  },
+  async updateState() {
+    return updateState()
+  },
+  checkForUpdates,
+  async openSettings() {
+    openSettings()
+  },
+  async revealDataFolder() {
+    void shell.openPath(app.getPath('userData'))
+  }
 }
 
 export function registerIpc(): void {

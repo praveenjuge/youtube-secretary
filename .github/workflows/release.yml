@@ -1,0 +1,76 @@
+name: Release
+
+# Every push to main builds a signed, notarized macOS app and publishes it as a GitHub release.
+# The installed app's updater (electron-updater) picks it up from there.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Version and release notes
+        run: |
+          VERSION="0.2.${{ github.run_number }}"
+          jq --arg v "$VERSION" '.version = $v' package.json > package.tmp && mv package.tmp package.json
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          {
+            echo "## What's new"
+            echo
+            if [ -n "$PREV" ]; then git log "$PREV"..HEAD --no-merges --format='- %s'; else git log -20 --no-merges --format='- %s'; fi
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: App Store Connect API key
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          echo "APPLE_API_KEY=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Build, sign, notarize and publish
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bunx electron-vite build
+          bunx electron-builder --mac --publish always \
+            -c.mac.notarize=true \
+            -c.releaseInfo.releaseNotesFile="$RUNNER_TEMP/notes.md" \
+            -c.releaseInfo.releaseName="YouTube Secretary $VERSION"
+
+      - name: Verify signature and notarization
+        run: |
+          APP="dist/mac-arm64/YouTube Secretary.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          xcrun stapler validate "$APP"
+          spctl -a -vv "$APP"
