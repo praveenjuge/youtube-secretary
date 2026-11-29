@@ -19,6 +19,8 @@ import * as comments from './comments'
 import * as report from './report'
 import * as refresh from './refresh'
 import * as creator from './creator'
+import * as growth from './growth'
+import * as insights from './insights'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -281,7 +283,37 @@ const handlers: Api = {
   async latestCrossPosts(videoId) {
     return creator.latestCrossPosts(videoId)
   },
-  blogPost: creator.blogPost
+  blogPost: creator.blogPost,
+
+  async listCompetitors() {
+    return growth.listCompetitors()
+  },
+  addCompetitor: growth.addCompetitor,
+  async removeCompetitor(id) {
+    return growth.removeCompetitor(id)
+  },
+  async syncCompetitors() {
+    await growth.syncAllCompetitors()
+    return growth.listCompetitors()
+  },
+  competitorGaps: growth.competitorGaps,
+  async cachedCompetitorGaps() {
+    return growth.cachedGaps()
+  },
+  keywordIdeas: growth.keywordIdeas,
+  async lastKeywords(videoId) {
+    return growth.lastKeywords(videoId)
+  },
+  retention: insights.retention,
+  async cachedRetention(videoId) {
+    return insights.cachedRetention(videoId)
+  },
+  async listTests() {
+    return insights.listTests()
+  },
+  startTest: insights.startTest,
+  testResults: insights.testResults,
+  finishTest: insights.finishTest
 }
 
 export function registerIpc(): void {

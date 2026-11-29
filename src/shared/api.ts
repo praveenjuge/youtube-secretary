@@ -22,8 +22,18 @@ import type {
   AnalyticsSummary,
   WeeklyReport,
   ActivityEntry,
-  CrossPost
+  CrossPost,
+  Competitor,
+  KeywordReport,
+  RetentionReport,
+  AbTest,
+  AbVariantResult
 } from './types'
+
+export interface CompetitorGaps {
+  summary: string
+  ideas: { title: string; kind: 'long' | 'short'; why: string }[]
+}
 
 export interface ToolStatus {
   ffmpeg: boolean
@@ -139,6 +149,22 @@ export interface Api {
   crossPost(videoId: string): Promise<CrossPost[]>
   latestCrossPosts(videoId: string): Promise<CrossPost[] | null>
   blogPost(videoId: string): Promise<{ folder: string; file: string }>
+
+  // Growth
+  listCompetitors(): Promise<Competitor[]>
+  addCompetitor(input: string): Promise<Competitor[]>
+  removeCompetitor(id: string): Promise<Competitor[]>
+  syncCompetitors(): Promise<Competitor[]>
+  competitorGaps(): Promise<CompetitorGaps>
+  cachedCompetitorGaps(): Promise<CompetitorGaps | null>
+  keywordIdeas(seed: string, videoId?: string): Promise<KeywordReport>
+  lastKeywords(videoId?: string): Promise<KeywordReport | null>
+  retention(videoId: string): Promise<RetentionReport>
+  cachedRetention(videoId: string): Promise<RetentionReport | null>
+  listTests(): Promise<AbTest[]>
+  startTest(videoId: string, kind: AbTest['kind'], variants: string[], rotateDays: number): Promise<AbTest>
+  testResults(id: string): Promise<AbVariantResult[]>
+  finishTest(id: string, winner: number): Promise<AbTest>
 }
 
 export type ApiMethod = keyof Api

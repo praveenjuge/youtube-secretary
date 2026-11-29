@@ -6,6 +6,7 @@ import { todayBrief } from './planner'
 import { syncComments } from './comments'
 import { weeklyReport } from './report'
 import { isSignedIn } from './google'
+import { rotateTests } from './insights'
 import { emit } from './events'
 
 let tray: Tray | null = null
@@ -79,6 +80,11 @@ export async function tick(): Promise<void> {
     }
   } catch {
     // offline or quota: try again next tick
+  }
+  try {
+    await rotateTests()
+  } catch {
+    // try again next tick
   }
   try {
     const monday = new Date().getDay() === 1

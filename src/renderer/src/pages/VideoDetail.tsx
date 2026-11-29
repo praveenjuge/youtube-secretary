@@ -1,4 +1,5 @@
-import { FileText, PenLine, Image as ImageIcon, Scissors, Upload, ArrowLeft, ExternalLink, NotebookPen, Share2 } from 'vadivam-react'
+import { FileText, PenLine, Image as ImageIcon, Scissors, Upload, ArrowLeft, ExternalLink, NotebookPen, Share2, ChartLine } from 'vadivam-react'
+import { InsightsTab } from '../components/InsightsTab'
 import { ScriptTab } from '../components/ScriptTab'
 import { ShareTab } from '../components/ShareTab'
 import { useEffect, useState } from 'react'
@@ -20,7 +21,8 @@ const TABS: [string, string, typeof FileText][] = [
   ['thumbnails', 'Thumbnail', ImageIcon],
   ['shorts', 'Shorts', Scissors],
   ['publish', 'Publish', Upload],
-  ['share', 'Share', Share2]
+  ['share', 'Share', Share2],
+  ['insights', 'Insights', ChartLine]
 ]
 
 export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.Element {
@@ -55,6 +57,7 @@ export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.El
         {tab === 'details' && <DetailsTab video={video} />}
         {tab === 'script' && <ScriptTab video={video} />}
         {tab === 'share' && <ShareTab video={video} />}
+        {tab === 'insights' && <InsightsTab video={video} />}
         {tab === 'metadata' && <MetadataTab video={video} />}
         {tab === 'thumbnails' && <ThumbnailsTab video={video} />}
         {tab === 'publish' && <PublishTab video={video} />}

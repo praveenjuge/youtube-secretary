@@ -274,3 +274,65 @@ export interface CrossPost {
   text: string
   hashtags: string[]
 }
+
+export interface CompetitorVideo {
+  id: string
+  title: string
+  views: number
+  publishedAt: string
+  durationS: number
+  thumbnailUrl: string | null
+  /** Views divided by the channel's median: 3 means three times a normal video. */
+  outlier: number
+}
+
+export interface Competitor {
+  id: string
+  title: string
+  handle: string
+  thumbnailUrl: string | null
+  subscribers: number
+  videos: CompetitorVideo[]
+  syncedAt: string | null
+}
+
+export interface KeywordReport {
+  seed: string
+  suggestions: string[]
+  keywords: { keyword: string; intent: string; fit: 'great' | 'good' | 'stretch'; titleIdea: string }[]
+  tags: string[]
+  advice: string
+  createdAt: string
+}
+
+export interface RetentionReport {
+  curve: { ratio: number; watch: number; relative: number }[]
+  durationS: number
+  summary: string
+  drops: { time: string; why: string; fix: string }[]
+  keep: string[]
+  createdAt: string
+}
+
+export interface AbTest {
+  id: string
+  videoId: string
+  kind: 'title' | 'thumbnail'
+  /** Titles, or thumbnail ids for thumbnail tests. */
+  variants: string[]
+  current: number
+  rotateDays: number
+  status: 'running' | 'review' | 'done'
+  periods: { variant: number; start: string; end: string | null }[]
+  startedAt: string
+  rotatedAt: string
+  winner: number | null
+}
+
+export interface AbVariantResult {
+  variant: number
+  label: string
+  views: number
+  days: number
+  perDay: number
+}

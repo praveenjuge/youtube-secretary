@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { VadivamProvider, Sun, Kanban, MessageSquareText, Library as LibraryIcon, RefreshCw, ChartColumn, Activity as ActivityIcon, Settings, Search } from 'vadivam-react'
+import { VadivamProvider, Sun, Kanban, MessageSquareText, Library as LibraryIcon, RefreshCw, ChartColumn, Activity as ActivityIcon, Settings, Search, Telescope, Hash, FlaskConical } from 'vadivam-react'
+import { Competitors, Keywords, Tests } from './pages/Growth'
 import type { AppEvent } from '@shared/types'
 import { api, useData, useEvent } from './api'
 import { Jobs } from './components/Jobs'
@@ -29,6 +30,9 @@ export const NAV: { page: string; label: string; icon: IconType; section: string
   { page: 'library', label: 'Library', icon: LibraryIcon, section: 'Channel' },
   { page: 'refresh', label: 'Refresh old videos', icon: RefreshCw, section: 'Channel', badge: 'refresh' },
   { page: 'analytics', label: 'Analytics', icon: ChartColumn, section: 'Channel' },
+  { page: 'competitors', label: 'Competitors', icon: Telescope, section: 'Growth' },
+  { page: 'keywords', label: 'Keywords', icon: Hash, section: 'Growth' },
+  { page: 'tests', label: 'A/B tests', icon: FlaskConical, section: 'Growth' },
   { page: 'activity', label: 'Activity', icon: ActivityIcon, section: 'App' },
   { page: 'settings', label: 'Settings', icon: Settings, section: 'App' }
 ]
@@ -86,6 +90,15 @@ export function App(): React.JSX.Element {
       break
     case 'activity':
       body = <Activity />
+      break
+    case 'competitors':
+      body = <Competitors />
+      break
+    case 'keywords':
+      body = <Keywords />
+      break
+    case 'tests':
+      body = <Tests nav={nav} />
       break
     default:
       body = <Library nav={nav} />
