@@ -1,0 +1,138 @@
+import { useEffect, useState } from 'react'
+import type { Video } from '@shared/types'
+import { STAGES, STAGE_LABELS } from '@shared/types'
+import { api, useData } from '../api'
+import type { Nav } from '../App'
+import { VideoThumb } from '../components/VideoThumb'
+import { fmtDate, fmtDuration, fmtNum, fromLocalInput, toLocalInput } from '../utils'
+
+const TABS: [string, string][] = [['details', 'Details']]
+
+export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.Element {
+  const { data: video, error } = useData(() => api.getVideo(id), ['videos'], [id])
+  const tab = nav.route.tab ?? 'details'
+  if (error) return <div className="content error">{error}</div>
+  if (!video) return <div className="content muted">Loading…</div>
+
+  return (
+    <>
+      <div className="toolbar">
+        <button className="btn ghost" onClick={() => nav.go({ page: 'library' })}>
+          ‹ Back
+        </button>
+        <h1 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 560 }}>{video.title || 'Untitled'}</h1>
+        <div className="spacer" />
+        {video.youtubeId && (
+          <button className="btn" onClick={() => api.openExternal(`https://studio.youtube.com/video/${video.youtubeId}/edit`)}>
+            Open in Studio
+          </button>
+        )}
+      </div>
+      <div className="content">
+        <div className="tabs">
+          {TABS.map(([k, label]) => (
+            <button key={k} className={tab === k ? 'on' : ''} data-testid={`tab-${k}`} onClick={() => nav.go({ page: 'video', id, tab: k })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab === 'details' && <DetailsTab video={video} />}
+      </div>
+    </>
+  )
+}
+
+function DetailsTab({ video }: { video: Video }): React.JSX.Element {
+  const [notes, setNotes] = useState(video.notes)
+  const [title, setTitle] = useState(video.title)
+  useEffect(() => {
+    setNotes(video.notes)
+    setTitle(video.title)
+  }, [video.id, video.notes, video.title])
+
+  return (
+    <div className="grid-2" style={{ gridTemplateColumns: '1fr 300px' }}>
+      <div>
+        {!video.youtubeId && (
+          <label className="field">
+            <span>Working title</span>
+            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => title !== video.title && api.updateVideo(video.id, { title })} />
+          </label>
+        )}
+        <div className="grid-2">
+          <label className="field">
+            <span>Stage</span>
+            <select className="select" value={video.stage} onChange={(e) => api.updateVideo(video.id, { stage: e.target.value as Video['stage'] })}>
+              {STAGES.map((s) => (
+                <option key={s} value={s}>
+                  {STAGE_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Type</span>
+            <select className="select" value={video.kind} onChange={(e) => api.updateVideo(video.id, { kind: e.target.value as Video['kind'] })}>
+              <option value="long">Long-form</option>
+              <option value="short">Short</option>
+            </select>
+          </label>
+        </div>
+        {!video.youtubeId && (
+          <label className="field">
+            <span>Planned publish date</span>
+            <input
+              className="input"
+              type="datetime-local"
+              value={toLocalInput(video.scheduledAt)}
+              onChange={(e) => api.updateVideo(video.id, { scheduledAt: fromLocalInput(e.target.value) })}
+            />
+          </label>
+        )}
+        <label className="field">
+          <span>Notes</span>
+          <textarea className="textarea" rows={5} value={notes} placeholder="What's this video about? Key points, links to mention…" onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== video.notes && api.updateVideo(video.id, { notes })} />
+        </label>
+        {video.youtubeId && (
+          <>
+            <div className="section-title">Current description on YouTube</div>
+            <pre className="card selectable" style={{ whiteSpace: 'pre-wrap', fontFamily: 'var(--font)', margin: 0 }}>
+              {video.description || <span className="muted">Empty</span>}
+            </pre>
+          </>
+        )}
+      </div>
+      <div className="stack" style={{ alignContent: 'start' }}>
+        <div className="card" data-testid="video-stats">
+          <VideoThumb video={video} />
+          <div style={{ marginTop: 10 }} className="tiny muted">
+            {video.youtubeId ? (
+              <>
+                {fmtNum(video.views)} views · {fmtNum(video.likes)} likes · {video.commentCount} comments
+                <br />
+                {fmtDate(video.publishedAt ?? video.scheduledAt)} · {fmtDuration(video.durationS)} · {video.privacy}
+              </>
+            ) : (
+              'Not on YouTube yet'
+            )}
+          </div>
+          {video.filePath && (
+            <button className="btn small" style={{ marginTop: 8 }} onClick={() => api.revealFile(video.filePath!)}>
+              Show file in Finder
+            </button>
+          )}
+        </div>
+        {video.audit.length > 0 && (
+          <div className="card" data-testid="audit">
+            <h3>Could be better</h3>
+            {video.audit.map((i) => (
+              <div key={i.code} className="row" style={{ padding: '3px 0' }}>
+                <span className="pill orange">!</span> {i.label}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
