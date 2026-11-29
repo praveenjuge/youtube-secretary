@@ -1,3 +1,4 @@
+import { Sparkles, Kanban, CalendarDays } from 'vadivam-react'
 import { useMemo, useState } from 'react'
 import type { Stage, Video } from '@shared/types'
 import { STAGES, STAGE_LABELS } from '@shared/types'
@@ -40,10 +41,10 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
         <h1>Pipeline</h1>
         <div className="segmented">
           <button className={view === 'board' ? 'on' : ''} onClick={() => setView('board')}>
-            Board
+            <Kanban size={14} /> Board
           </button>
           <button className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')} data-testid="view-calendar">
-            Calendar
+            <CalendarDays size={14} /> Calendar
           </button>
         </div>
         <div className="spacer" />
@@ -61,6 +62,7 @@ export function Pipeline({ nav }: { nav: Nav }): React.JSX.Element {
           <option value="short">Short</option>
         </select>
         <button className="btn" onClick={suggest} disabled={busy} data-testid="suggest-ideas">
+          <Sparkles />
           {busy ? 'Thinking…' : 'Suggest ideas'}
         </button>
       </div>
@@ -115,7 +117,7 @@ function Board({ videos, nav }: { videos: Video[]; nav: Nav }): React.JSX.Elemen
   }, [videos, cutoff])
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${STAGES.length}, minmax(150px, 1fr))`, gap: 10, minHeight: 400 }} data-testid="board">
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${STAGES.length}, minmax(0, 1fr))`, gap: 10, minHeight: 400 }} data-testid="board">
       {STAGES.map((s) => (
         <div
           key={s}

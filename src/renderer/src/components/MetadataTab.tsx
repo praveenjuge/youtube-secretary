@@ -1,3 +1,4 @@
+import { Sparkles } from 'vadivam-react'
 import { useEffect, useState } from 'react'
 import type { MetadataDraft, Video } from '@shared/types'
 import { api, useData, cleanError } from '../api'
@@ -75,6 +76,7 @@ export function MetadataTab({ video }: { video: Video }): React.JSX.Element {
         {notice && <div className="card" style={{ marginBottom: 12 }}>{notice}</div>}
         <div className="row" style={{ marginBottom: 14 }}>
           <button className="btn primary" onClick={generate} disabled={!!busy} data-testid="generate-metadata">
+            <Sparkles />
             {busy === 'generate' ? 'Claude is writing…' : draft ? 'Write again' : 'Write with Claude'}
           </button>
           <span className="muted tiny">Uses the transcript (or YouTube captions) and your channel voice.</span>

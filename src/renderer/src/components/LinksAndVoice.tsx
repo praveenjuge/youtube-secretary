@@ -1,3 +1,4 @@
+import { Sparkles } from 'vadivam-react'
 import { useState } from 'react'
 import type { LinkItem } from '@shared/types'
 import { api, useData, cleanError } from '../api'
@@ -88,6 +89,7 @@ export function VoiceCard(): React.JSX.Element {
         <div className="tiny muted">Claude studies all your titles and top videos so its writing sounds like you.</div>
         <span style={{ flex: 1 }} />
         <button className="btn" onClick={build} disabled={busy} data-testid="build-voice">
+          <Sparkles />
           {busy ? 'Learning your voice…' : voice ? 'Rebuild' : 'Learn my voice'}
         </button>
       </div>

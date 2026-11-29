@@ -1,3 +1,4 @@
+import { Sparkles, Plus } from 'vadivam-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ClipSuggestion, ShortClip, Video } from '@shared/types'
 import { api, useData, cleanError, fileUrl } from '../api'
@@ -36,6 +37,7 @@ export function ShortsTab({ video, nav }: { video: Video; nav: Nav }): React.JSX
       {error && <div className="error">{error}</div>}
       <div className="row">
         <button className="btn primary" disabled={!!busy || !video.transcript} onClick={() => run('suggest', async () => setIdeas(await api.suggestClips(video.id)))} data-testid="suggest-clips">
+          <Sparkles />
           {busy === 'suggest' ? 'Claude is watching…' : ideas ? 'Find more moments' : 'Find Short moments'}
         </button>
         <span className="muted tiny">
@@ -47,7 +49,7 @@ export function ShortsTab({ video, nav }: { video: Video; nav: Nav }): React.JSX
           disabled={!video.filePath}
           onClick={() => run('add', () => api.saveClip({ parentId: video.id, start: 0, end: Math.min(30, video.durationS ?? 30), title: `${video.title} (Short)`, hook: '' }))}
         >
-          + Manual clip
+          <Plus /> Manual clip
         </button>
       </div>
 

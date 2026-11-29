@@ -1,3 +1,4 @@
+import { WandSparkles } from 'vadivam-react'
 import { useState } from 'react'
 import { api, useData, cleanError } from '../api'
 import type { Nav } from '../App'
@@ -46,6 +47,7 @@ export function Refresh({ nav }: { nav: Nav }): React.JSX.Element {
           }
           data-testid="fix-next"
         >
+          <WandSparkles />
           {busy === 'batch' ? 'Working…' : 'Fix the next 5'}
         </button>
       </div>

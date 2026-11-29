@@ -1,3 +1,4 @@
+import { Sparkles, ImagePlus } from 'vadivam-react'
 import { useEffect, useState } from 'react'
 import type { ThumbnailConcept, Video } from '@shared/types'
 import { api, useData, cleanError, fileUrl } from '../api'
@@ -51,6 +52,7 @@ export function ThumbnailsTab({ video }: { video: Video }): React.JSX.Element {
 
       <div className="row">
         <button className="btn primary" disabled={!!busy} onClick={() => run('concepts', async () => setConcepts(await api.thumbnailConcepts(video.id)))} data-testid="thumb-concepts">
+          <Sparkles />
           {busy === 'concepts' ? 'Claude is thinking…' : concepts ? 'New concepts' : 'Get thumbnail ideas'}
         </button>
         <span className="muted tiny">Copy a prompt into your image tool, then drop the image here.</span>
@@ -98,7 +100,7 @@ export function ThumbnailsTab({ video }: { video: Video }): React.JSX.Element {
           <span className="muted tiny">Drop images here (PNG, JPG, WebP). They’re resized to 1280×720 under 2 MB.</span>
           <span style={{ flex: 1 }} />
           <button className="btn small" onClick={() => run('add', () => api.addThumbnail(video.id))}>
-            Add image…
+            <ImagePlus /> Add image…
           </button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>

@@ -1,3 +1,4 @@
+import { Sparkles } from 'vadivam-react'
 import { useState } from 'react'
 import { api, useData, cleanError } from '../api'
 import { fmtDate, fmtDuration, fmtNum } from '../utils'
@@ -103,6 +104,7 @@ export function Analytics(): React.JSX.Element {
           Weekly reports
           <span style={{ flex: 1 }} />
           <button className="btn small" disabled={!!busy} onClick={() => run('report', () => api.weeklyReport(true))} data-testid="weekly-report">
+            <Sparkles size={14} />
             {busy === 'report' ? 'Claude is writing…' : 'Write this week’s report'}
           </button>
         </div>

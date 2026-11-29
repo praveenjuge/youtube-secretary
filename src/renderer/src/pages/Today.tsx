@@ -1,3 +1,4 @@
+import { Plus, Sparkles } from 'vadivam-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGE_LABELS } from '@shared/types'
@@ -74,13 +75,14 @@ export function Today({ nav }: { nav: Nav }): React.JSX.Element {
         <span className="muted">{today}</span>
         <div className="spacer" />
         <button className="btn" onClick={() => nav.go({ page: 'pipeline' })}>
-          + New idea
+          <Plus /> New idea
         </button>
       </div>
       <div className="content">
         {error && <div className="error">{error}</div>}
         <div className="card" style={{ marginBottom: 16, background: 'var(--accent-soft)', boxShadow: 'none' }} data-testid="focus">
           <div className="row">
+            <Sparkles style={{ color: 'var(--accent)' }} />
             <strong>Focus</strong>
             <span style={{ flex: 1 }} />
             <button className="btn ghost small" onClick={askFocus} disabled={focusBusy}>

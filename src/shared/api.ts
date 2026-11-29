@@ -129,6 +129,7 @@ export interface Api {
   fixNext(count: number): Promise<{ fixed: number; skipped: number }>
   listActivity(): Promise<ActivityEntry[]>
   undoActivity(id: string): Promise<void>
+  sidebarCounts(): Promise<{ comments: number; ideas: number; refresh: number }>
 }
 
 export type ApiMethod = keyof Api

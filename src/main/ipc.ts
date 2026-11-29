@@ -261,7 +261,15 @@ const handlers: Api = {
   async listActivity() {
     return refresh.listActivity()
   },
-  undoActivity: refresh.undoActivity
+  undoActivity: refresh.undoActivity,
+  async sidebarCounts() {
+    const one = (sql: string): number => (db.getDb().prepare(sql).get() as { n: number }).n
+    return {
+      comments: one("SELECT COUNT(*) n FROM comments WHERE status = 'open'"),
+      ideas: one("SELECT COUNT(*) n FROM videos WHERE youtube_id IS NULL AND stage IN ('idea','scripted')"),
+      refresh: refresh.refreshQueue().filter((v) => v.audit.some((i) => i.autoFixable)).length
+    }
+  }
 }
 
 export function registerIpc(): void {

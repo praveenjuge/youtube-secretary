@@ -1,3 +1,4 @@
+import { FileText, PenLine, Image as ImageIcon, Scissors, Upload, ArrowLeft, ExternalLink } from 'vadivam-react'
 import { useEffect, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGES, STAGE_LABELS } from '@shared/types'
@@ -10,12 +11,12 @@ import { PublishTab } from '../components/PublishTab'
 import { ShortsTab } from '../components/ShortsTab'
 import { fmtDate, fmtDuration, fmtNum, fromLocalInput, toLocalInput } from '../utils'
 
-const TABS: [string, string][] = [
-  ['details', 'Details'],
-  ['metadata', 'Title & description'],
-  ['thumbnails', 'Thumbnail'],
-  ['shorts', 'Shorts'],
-  ['publish', 'Publish']
+const TABS: [string, string, typeof FileText][] = [
+  ['details', 'Details', FileText],
+  ['metadata', 'Title & description', PenLine],
+  ['thumbnails', 'Thumbnail', ImageIcon],
+  ['shorts', 'Shorts', Scissors],
+  ['publish', 'Publish', Upload]
 ]
 
 export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.Element {
@@ -28,20 +29,21 @@ export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.El
     <>
       <div className="toolbar">
         <button className="btn ghost" onClick={() => nav.go({ page: 'library' })}>
-          ‹ Back
+          <ArrowLeft /> Back
         </button>
         <h1 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 560 }}>{video.title || 'Untitled'}</h1>
         <div className="spacer" />
         {video.youtubeId && (
           <button className="btn" onClick={() => api.openExternal(`https://studio.youtube.com/video/${video.youtubeId}/edit`)}>
-            Open in Studio
+            <ExternalLink /> Open in Studio
           </button>
         )}
       </div>
       <div className="content">
         <div className="tabs">
-          {TABS.map(([k, label]) => (
+          {TABS.map(([k, label, Icon]) => (
             <button key={k} className={tab === k ? 'on' : ''} data-testid={`tab-${k}`} onClick={() => nav.go({ page: 'video', id, tab: k })}>
+              <Icon size={14} />
               {label}
             </button>
           ))}

@@ -1,3 +1,4 @@
+import { Sparkles, RefreshCw, MessageSquareText } from 'vadivam-react'
 import { useState } from 'react'
 import type { CommentItem } from '@shared/types'
 import { api, useData, cleanError } from '../api'
@@ -34,12 +35,13 @@ export function Comments(): React.JSX.Element {
         </div>
         <div className="spacer" />
         <button className="btn" onClick={sync} disabled={busy} data-testid="sync-comments">
+          <RefreshCw />
           {busy ? 'Checking…' : 'Check for new comments'}
         </button>
       </div>
       <div className="content" style={{ maxWidth: 860 }}>
         {error && <div className="error">{error}</div>}
-        {comments?.length === 0 && <div className="empty">{status === 'open' ? 'All caught up. No comments waiting.' : 'Nothing here.'}</div>}
+        {comments?.length === 0 && <div className="empty"><MessageSquareText size={28} />{status === 'open' ? 'All caught up. No comments waiting.' : 'Nothing here.'}</div>}
         <div className="stack" data-testid="comment-list">
           {comments?.map((c) => <CommentCard key={c.id} c={c} />)}
         </div>
@@ -93,6 +95,7 @@ function CommentCard({ c }: { c: CommentItem }): React.JSX.Element {
           />
           <div className="row" style={{ marginTop: 6 }}>
             <button className="btn small" disabled={!!busy} onClick={() => run('draft', async () => setReply(await api.draftReply(c.id)))} data-testid="draft-reply">
+              <Sparkles size={14} />
               {busy === 'draft' ? 'Writing…' : reply ? 'Rewrite with Claude' : 'Draft with Claude'}
             </button>
             <button

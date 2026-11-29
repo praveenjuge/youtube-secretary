@@ -1,3 +1,4 @@
+import { RefreshCw } from 'vadivam-react'
 import { useMemo, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGE_LABELS } from '@shared/types'
@@ -67,6 +68,7 @@ export function Library({ nav }: { nav: Nav }): React.JSX.Element {
         <div className="spacer" />
         <input className="input" style={{ width: 200 }} placeholder="Search titles" value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="btn" onClick={sync} disabled={syncing} data-testid="sync">
+          <RefreshCw />
           {syncing ? 'Syncing…' : 'Sync from YouTube'}
         </button>
       </div>
