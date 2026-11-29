@@ -3,6 +3,7 @@ import * as yt from './youtube'
 import { auditVideo } from './audit'
 import { runJob, changed } from './events'
 import type { ChannelInfo } from '@shared/types'
+import { seedLinksFromChannel } from './metadata'
 
 export async function refreshChannel(): Promise<ChannelInfo> {
   const channel = await yt.getChannel()
@@ -29,6 +30,7 @@ export async function syncChannel(): Promise<{ imported: number }> {
           .run(db.uid(), v.id, v.title, v.description, JSON.stringify(v.tags), 'youtube', db.now(), db.now())
       }
     }
+    seedLinksFromChannel()
     db.setKv('lastSync', db.now())
     changed('videos')
     return { imported: remote.length }

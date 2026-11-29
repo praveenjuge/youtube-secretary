@@ -9,6 +9,7 @@ import * as google from './google'
 import { anthropicStatus } from './ai'
 import { syncChannel, cachedChannel, refreshChannel } from './channel'
 import { changed } from './events'
+import * as meta from './metadata'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -101,6 +102,40 @@ const handlers: Api = {
   },
   async revealFile(path) {
     shell.showItemInFolder(path)
+  },
+
+  async listLinks() {
+    return meta.listLinks()
+  },
+  async saveLink(link) {
+    return meta.saveLink(link)
+  },
+  async deleteLink(id) {
+    return meta.deleteLink(id)
+  },
+  async getVoiceProfile() {
+    return meta.getVoiceProfile()
+  },
+  buildVoiceProfile: meta.buildVoiceProfile,
+  async getTranscript(videoId) {
+    const v = db.getVideo(videoId)
+    return v ? meta.ensureTranscript(v) : null
+  },
+  draftMetadata: meta.draftMetadata,
+  async latestMetadataDraft(videoId) {
+    return meta.latestDraft(videoId, 'metadata')
+  },
+  async composeDescription(body, chapters, hashtags) {
+    return meta.composeDescription(body, chapters, hashtags)
+  },
+  async listVersions(videoId) {
+    return meta.listVersions(videoId)
+  },
+  async saveVersion(videoId, data) {
+    return meta.saveVersion(videoId, data, 'manual')
+  },
+  async applyVersion(versionId) {
+    return meta.applyVersion(versionId)
   }
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, useData, cleanError } from '../api'
+import { LinksEditor, VoiceCard } from '../components/LinksAndVoice'
 
 export function SettingsPage(): React.JSX.Element {
   const { data: auth } = useData(() => api.authStatus(), ['auth'])
@@ -74,8 +75,25 @@ export function SettingsPage(): React.JSX.Element {
           <span className={`pill ${auth?.anthropic.ok ? 'green' : 'red'}`}>{auth ? (auth.anthropic.ok ? 'Connected' : 'Not connected') : '…'}</span>
         </div>
 
+        <div className="section-title">Channel voice</div>
+        <VoiceCard />
+
+        <div className="section-title">Links</div>
+        <LinksEditor />
+
         {settings && (
           <>
+            <div className="section-title">Description footer</div>
+            <div className="card">
+              <div className="tiny muted" style={{ marginBottom: 6 }}>Leave empty to build it from links marked “footer”.</div>
+              <textarea
+                className="textarea"
+                rows={4}
+                defaultValue={settings.footerTemplate}
+                placeholder={'Website: https://…\nX: https://…'}
+                onBlur={(e) => api.setSettings({ footerTemplate: e.target.value })}
+              />
+            </div>
             <div className="section-title">AI model</div>
             <div className="card">
               <select className="select" value={settings.aiModel} onChange={(e) => api.setSettings({ aiModel: e.target.value })}>

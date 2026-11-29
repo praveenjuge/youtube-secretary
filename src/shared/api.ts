@@ -5,8 +5,21 @@ import type {
   VideoPatch,
   NewVideoInput,
   ChannelInfo,
-  AppEvent
+  AppEvent,
+  LinkItem,
+  MetadataDraft,
+  MetadataVersion,
+  TranscriptSegment
 } from './types'
+
+export interface VoiceProfile {
+  summary: string
+  titlePatterns: string[]
+  whatWorks: string[]
+  dos: string[]
+  donts: string[]
+  audience: string
+}
 
 /** Every method here is an IPC handler in the main process (src/main/ipc.ts). */
 export interface Api {
@@ -30,6 +43,20 @@ export interface Api {
   deleteVideo(id: string): Promise<void>
   openExternal(url: string): Promise<void>
   revealFile(path: string): Promise<void>
+
+  // Metadata studio
+  listLinks(): Promise<LinkItem[]>
+  saveLink(link: Omit<LinkItem, 'id'> & { id?: string }): Promise<LinkItem[]>
+  deleteLink(id: string): Promise<LinkItem[]>
+  getVoiceProfile(): Promise<VoiceProfile | null>
+  buildVoiceProfile(): Promise<VoiceProfile>
+  getTranscript(videoId: string): Promise<TranscriptSegment[] | null>
+  draftMetadata(videoId: string): Promise<MetadataDraft>
+  latestMetadataDraft(videoId: string): Promise<MetadataDraft | null>
+  composeDescription(body: string, chapters: MetadataDraft['chapters'], hashtags: string[]): Promise<string>
+  listVersions(videoId: string): Promise<MetadataVersion[]>
+  saveVersion(videoId: string, data: { title: string; description: string; tags: string[] }): Promise<MetadataVersion>
+  applyVersion(versionId: string): Promise<Video>
 }
 
 export type ApiMethod = keyof Api

@@ -19,6 +19,6 @@ test('syncs the whole channel and audits it', async () => {
   await expect(page.getByTestId('video-table')).toContainText('How I use shadcn/ui in Figma Projects')
   await page.getByText('How I use shadcn/ui in Figma Projects').first().click()
   await expect(page.getByTestId('video-stats')).toContainText('views')
-  await page.screenshot({ path: 'test-results/library-detail.png' })
+  await page.screenshot({ path: 'screens/library-detail.png' })
   await app.close()
 })

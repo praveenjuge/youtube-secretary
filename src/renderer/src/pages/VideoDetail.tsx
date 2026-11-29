@@ -4,9 +4,13 @@ import { STAGES, STAGE_LABELS } from '@shared/types'
 import { api, useData } from '../api'
 import type { Nav } from '../App'
 import { VideoThumb } from '../components/VideoThumb'
+import { MetadataTab } from '../components/MetadataTab'
 import { fmtDate, fmtDuration, fmtNum, fromLocalInput, toLocalInput } from '../utils'
 
-const TABS: [string, string][] = [['details', 'Details']]
+const TABS: [string, string][] = [
+  ['details', 'Details'],
+  ['metadata', 'Title & description']
+]
 
 export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.Element {
   const { data: video, error } = useData(() => api.getVideo(id), ['videos'], [id])
@@ -37,6 +41,7 @@ export function VideoDetail({ nav, id }: { nav: Nav; id: string }): React.JSX.El
           ))}
         </div>
         {tab === 'details' && <DetailsTab video={video} />}
+        {tab === 'metadata' && <MetadataTab video={video} />}
       </div>
     </>
   )

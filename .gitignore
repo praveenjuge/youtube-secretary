@@ -8,3 +8,4 @@ playwright-report
 .secrets
 client_secret*.json
 e2e/*.local.spec.ts
+screens
