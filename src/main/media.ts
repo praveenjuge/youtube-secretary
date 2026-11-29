@@ -9,6 +9,7 @@ import { app } from 'electron'
 import * as db from './db'
 import { changed, runJob } from './events'
 import type { TranscriptSegment } from '@shared/types'
+import { notify } from './secretary'
 
 const run = promisify(execFile)
 export const VIDEO_EXT = new Set(['.mp4', '.mov', '.m4v', '.webm', '.mkv'])
@@ -101,6 +102,7 @@ export async function transcribe(videoId: string): Promise<TranscriptSegment[]> 
       const durationS = await probeDuration(v.filePath!)
       db.updateVideo(videoId, { transcript: segs, transcriptStatus: 'done', durationS })
       changed('videos')
+      notify(`transcript:${videoId}`, 'Transcript ready', `“${v.title}” is ready for titles, chapters and Shorts.`, `video/${videoId}`)
       return segs
     })
   } catch (err) {

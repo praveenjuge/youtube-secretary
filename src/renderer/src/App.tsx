@@ -7,6 +7,9 @@ import { VideoDetail } from './pages/VideoDetail'
 import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
 import { Pipeline } from './pages/Pipeline'
+import { Comments } from './pages/Comments'
+import { Analytics } from './pages/Analytics'
+import { Refresh, Activity } from './pages/Refresh'
 
 export type Route = { page: string; id?: string; tab?: string }
 
@@ -18,7 +21,11 @@ export interface Nav {
 const NAV: { page: string; label: string; icon: string; section?: string }[] = [
   { page: 'today', label: 'Today', icon: '☀', section: 'Secretary' },
   { page: 'pipeline', label: 'Pipeline', icon: '▦', section: 'Secretary' },
+  { page: 'comments', label: 'Comments', icon: '✉', section: 'Secretary' },
   { page: 'library', label: 'Library', icon: '▤', section: 'Channel' },
+  { page: 'refresh', label: 'Refresh old videos', icon: '↻', section: 'Channel' },
+  { page: 'analytics', label: 'Analytics', icon: '◔', section: 'Channel' },
+  { page: 'activity', label: 'Activity', icon: '☰', section: 'App' },
   { page: 'settings', label: 'Settings', icon: '⚙', section: 'App' }
 ]
 
@@ -50,6 +57,18 @@ export function App(): React.JSX.Element {
       break
     case 'pipeline':
       body = <Pipeline nav={nav} />
+      break
+    case 'comments':
+      body = <Comments />
+      break
+    case 'analytics':
+      body = <Analytics />
+      break
+    case 'refresh':
+      body = <Refresh nav={nav} />
+      break
+    case 'activity':
+      body = <Activity />
       break
     default:
       body = <Library nav={nav} />

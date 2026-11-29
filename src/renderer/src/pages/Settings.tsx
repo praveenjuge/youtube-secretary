@@ -86,6 +86,21 @@ export function SettingsPage(): React.JSX.Element {
 
         {settings && (
           <>
+            <div className="section-title">Weekly goal and nudges</div>
+            <div className="card row" data-testid="goals">
+              <label className="row">
+                Long videos
+                <input className="input" style={{ width: 60 }} type="number" min={0} max={14} value={settings.weeklyGoalLong} onChange={(e) => api.setSettings({ weeklyGoalLong: Number(e.target.value) })} />
+              </label>
+              <label className="row">
+                Shorts
+                <input className="input" style={{ width: 60 }} type="number" min={0} max={21} value={settings.weeklyGoalShorts} onChange={(e) => api.setSettings({ weeklyGoalShorts: Number(e.target.value) })} />
+              </label>
+              <span style={{ flex: 1 }} />
+              <label className="row">
+                <input type="checkbox" checked={settings.notifications} onChange={(e) => api.setSettings({ notifications: e.target.checked })} /> macOS notifications
+              </label>
+            </div>
             <div className="section-title">Description footer</div>
             <div className="card">
               <div className="tiny muted" style={{ marginBottom: 6 }}>Leave empty to build it from links marked “footer”.</div>

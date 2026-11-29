@@ -17,7 +17,11 @@ import type {
   ChecklistItem,
   PublishInput,
   ClipSuggestion,
-  ShortClip
+  ShortClip,
+  CommentItem,
+  AnalyticsSummary,
+  WeeklyReport,
+  ActivityEntry
 } from './types'
 
 export interface ToolStatus {
@@ -109,6 +113,22 @@ export interface Api {
   saveClip(clip: Pick<ShortClip, 'parentId' | 'start' | 'end' | 'title' | 'hook'> & Partial<Pick<ShortClip, 'id' | 'cropX' | 'captions'>>): Promise<ShortClip[]>
   deleteClip(id: string): Promise<ShortClip[]>
   exportClip(id: string): Promise<ShortClip>
+
+  // Secretary layer
+  listComments(status?: CommentItem['status'] | 'all'): Promise<CommentItem[]>
+  syncComments(): Promise<{ open: number; newQuestions: number }>
+  draftReply(commentId: string): Promise<string>
+  saveDraftReply(commentId: string, text: string): Promise<void>
+  sendReply(commentId: string, text: string): Promise<void>
+  skipComment(commentId: string, skip?: boolean): Promise<void>
+  analytics(days: number, refresh?: boolean): Promise<AnalyticsSummary | null>
+  listReports(): Promise<WeeklyReport[]>
+  weeklyReport(force?: boolean): Promise<WeeklyReport>
+  refreshQueue(): Promise<Video[]>
+  lowRiskFix(videoId: string): Promise<{ applied: boolean; changes: string[] }>
+  fixNext(count: number): Promise<{ fixed: number; skipped: number }>
+  listActivity(): Promise<ActivityEntry[]>
+  undoActivity(id: string): Promise<void>
 }
 
 export type ApiMethod = keyof Api

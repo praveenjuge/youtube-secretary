@@ -6,8 +6,18 @@ export function emit(e: AppEvent): void {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('app-event', e)
 }
 
+const listeners: (() => void)[] = []
+let pendingRefresh: NodeJS.Timeout | null = null
+
+/** Main-process listeners (the menu bar) that want to know when data changes. Debounced. */
+export function onDataChanged(fn: () => void): void {
+  listeners.push(fn)
+}
+
 export function changed(scope: Extract<AppEvent, { type: 'data-changed' }>['scope']): void {
   emit({ type: 'data-changed', scope })
+  if (pendingRefresh) clearTimeout(pendingRefresh)
+  pendingRefresh = setTimeout(() => listeners.forEach((fn) => fn()), 500)
 }
 
 /** Runs a long task and reports progress to the renderer as a Job. */

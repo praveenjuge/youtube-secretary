@@ -4,6 +4,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url'
 import { openDb } from './db'
 import { registerIpc } from './ipc'
 import { startWatcher } from './media'
+import { startSecretary, refreshTray } from './secretary'
+import { onDataChanged } from './events'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 
@@ -56,6 +58,8 @@ app.whenReady().then(() => {
   registerIpc()
   createWindow()
   startWatcher()
+  startSecretary()
+  onDataChanged(refreshTray)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })

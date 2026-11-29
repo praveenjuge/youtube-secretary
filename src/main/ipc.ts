@@ -15,6 +15,9 @@ import * as planner from './planner'
 import * as thumbs from './thumbs'
 import { checklist, publish } from './publish'
 import * as shorts from './shorts'
+import * as comments from './comments'
+import * as report from './report'
+import * as refresh from './refresh'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -225,7 +228,40 @@ const handlers: Api = {
   async deleteClip(id) {
     return shorts.deleteClip(id)
   },
-  exportClip: shorts.exportClip
+  exportClip: shorts.exportClip,
+
+  async listComments(status) {
+    return comments.listComments(status)
+  },
+  syncComments: comments.syncComments,
+  draftReply: comments.draftReply,
+  async saveDraftReply(id, text) {
+    comments.saveDraftReply(id, text)
+  },
+  sendReply: comments.sendReply,
+  async skipComment(id, skip) {
+    comments.skipComment(id, skip)
+  },
+  async analytics(days, refreshData) {
+    return refreshData || !report.cachedAnalytics(days) ? report.analytics(days) : report.cachedAnalytics(days)
+  },
+  async listReports() {
+    return report.listReports()
+  },
+  async weeklyReport(force) {
+    return report.weeklyReport(force)
+  },
+  async refreshQueue() {
+    return refresh.refreshQueue()
+  },
+  async lowRiskFix(videoId) {
+    return refresh.lowRiskFix(videoId)
+  },
+  fixNext: refresh.fixNext,
+  async listActivity() {
+    return refresh.listActivity()
+  },
+  undoActivity: refresh.undoActivity
 }
 
 export function registerIpc(): void {
