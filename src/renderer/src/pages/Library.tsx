@@ -99,7 +99,7 @@ export function Library({ nav }: { nav: Nav }): React.JSX.Element {
             </thead>
             <tbody>
               {list.map((v) => (
-                <tr key={v.id} className="click" onClick={() => nav.go({ page: 'video', id: v.id })}>
+                <tr key={v.id} className="click" onClick={() => nav.go({ page: 'video', id: v.id })} onContextMenu={(e) => (e.preventDefault(), api.videoMenu(v.id))}>
                   <td>
                     <VideoThumb video={v} />
                   </td>

@@ -269,6 +269,7 @@ export type AppEvent =
   | { type: 'job'; job: Job }
   | { type: 'navigate'; path: string }
   | { type: 'update'; state: UpdateState }
+  | { type: 'accent'; color: string }
 
 export interface CrossPost {
   platform: 'X' | 'LinkedIn' | 'Instagram' | 'TikTok'

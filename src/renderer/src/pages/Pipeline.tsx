@@ -158,6 +158,7 @@ function Board({ videos, nav }: { videos: Video[]; nav: Nav }): React.JSX.Elemen
                 draggable
                 onDragStart={(e) => e.dataTransfer.setData('text/plain', v.id)}
                 onClick={() => nav.go({ page: 'video', id: v.id })}
+                onContextMenu={(e) => (e.preventDefault(), api.videoMenu(v.id))}
                 style={{ padding: '8px 10px', cursor: 'grab' }}
               >
                 <div style={{ fontWeight: 500, fontSize: 12 }}>{v.title || 'Untitled'}</div>
@@ -254,6 +255,7 @@ function Calendar({ videos, nav }: { videos: Video[]; nav: Nav }): React.JSX.Ele
                   draggable={!v.youtubeId}
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', v.id)}
                   onClick={() => nav.go({ page: 'video', id: v.id })}
+                  onContextMenu={(e) => (e.preventDefault(), api.videoMenu(v.id))}
                   className="tiny"
                   style={{
                     marginTop: 3,

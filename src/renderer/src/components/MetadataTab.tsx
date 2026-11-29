@@ -117,7 +117,7 @@ export function MetadataTab({ video }: { video: Video }): React.JSX.Element {
             {draft.titles.map((t) => (
               <button
                 key={t.title}
-                className="side-item"
+                className="list-row"
                 style={{ display: 'block', padding: '6px 8px', background: t.title === title ? 'var(--accent-soft)' : undefined }}
                 onClick={() => setTitle(t.title)}
               >

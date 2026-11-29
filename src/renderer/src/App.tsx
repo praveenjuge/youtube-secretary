@@ -26,14 +26,14 @@ type IconType = typeof Sun
 export const NAV: { page: string; label: string; icon: IconType; section: string; badge?: 'comments' | 'ideas' | 'refresh' | 'trends' }[] = [
   { page: 'today', label: 'Today', icon: Sun, section: 'Secretary' },
   { page: 'pipeline', label: 'Pipeline', icon: Kanban, section: 'Secretary', badge: 'ideas' },
-  { page: 'trends', label: 'Trend radar', icon: Radar, section: 'Secretary', badge: 'trends' },
+  { page: 'trends', label: 'Trend Radar', icon: Radar, section: 'Secretary', badge: 'trends' },
   { page: 'comments', label: 'Comments', icon: MessageSquareText, section: 'Secretary', badge: 'comments' },
   { page: 'library', label: 'Library', icon: LibraryIcon, section: 'Channel' },
-  { page: 'refresh', label: 'Refresh old videos', icon: RefreshCw, section: 'Channel', badge: 'refresh' },
+  { page: 'refresh', label: 'Refresh Videos', icon: RefreshCw, section: 'Channel', badge: 'refresh' },
   { page: 'analytics', label: 'Analytics', icon: ChartColumn, section: 'Channel' },
   { page: 'competitors', label: 'Competitors', icon: Telescope, section: 'Growth' },
   { page: 'keywords', label: 'Keywords', icon: Hash, section: 'Growth' },
-  { page: 'tests', label: 'A/B tests', icon: FlaskConical, section: 'Growth' },
+  { page: 'tests', label: 'A/B Tests', icon: FlaskConical, section: 'Growth' },
   { page: 'activity', label: 'Activity', icon: ActivityIcon, section: 'App' }
 ]
 
@@ -50,8 +50,8 @@ export function App(): React.JSX.Element {
     useCallback((e: AppEvent) => {
       if (e.type === 'navigate') {
         if (e.path === 'palette') return setPalette(true)
-        const [page, id] = e.path.split('/')
-        setRoute({ page, id })
+        const [page, id, tab] = e.path.split('/')
+        setRoute({ page, id, tab })
       }
       if (e.type === 'update') setUpdate(e.state)
     }, [])
@@ -130,7 +130,7 @@ export function App(): React.JSX.Element {
                   <span className="icon">
                     <Icon />
                   </span>
-                  {n.label}
+                  <span className="label">{n.label}</span>
                   {badge > 0 && <span className="count">{badge > 99 ? '99+' : badge}</span>}
                 </button>
               </div>

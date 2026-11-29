@@ -30,7 +30,7 @@ export function SetupCard({ nav }: { nav: Nav }): React.JSX.Element | null {
         </span>
       </div>
       {steps.map((s) => (
-        <button key={s.label} className="side-item" style={{ height: 34 }} onClick={s.act} disabled={s.done}>
+        <button key={s.label} className="list-row" onClick={s.act} disabled={s.done}>
           <span className="icon" style={{ color: s.done ? 'var(--green)' : 'var(--text-3)' }}>
             <CircleCheck />
           </span>

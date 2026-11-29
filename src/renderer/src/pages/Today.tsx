@@ -31,7 +31,7 @@ function List({ title, items, nav, empty }: { title: string; items: Video[]; nav
       </h3>
       {items.length === 0 && <div className="muted tiny">{empty}</div>}
       {items.map((v) => (
-        <button key={v.id} className="side-item" onClick={() => nav.go({ page: 'video', id: v.id })}>
+        <button key={v.id} className="list-row" onClick={() => nav.go({ page: 'video', id: v.id })} onContextMenu={(e) => (e.preventDefault(), api.videoMenu(v.id))}>
           <span className="pill">{v.kind === 'short' ? 'Short' : 'Long'}</span>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.title || 'Untitled'}</span>
           <span className="count">{v.scheduledAt ? relDays(v.scheduledAt) : STAGE_LABELS[v.stage]}</span>
@@ -165,7 +165,7 @@ export function Today({ nav }: { nav: Nav }): React.JSX.Element {
                 <h3>Coming up</h3>
                 {b.upcoming.length === 0 && <div className="muted tiny">Nothing scheduled in the next 2 weeks.</div>}
                 {b.upcoming.map((v) => (
-                  <button key={v.id} className="side-item" onClick={() => nav.go({ page: 'video', id: v.id })}>
+                  <button key={v.id} className="list-row" onClick={() => nav.go({ page: 'video', id: v.id })} onContextMenu={(e) => (e.preventDefault(), api.videoMenu(v.id))}>
                     <span className="pill blue">{v.kind === 'short' ? 'Short' : 'Long'}</span>
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.title}</span>
                     <span className="count">{fmtDateTime(v.scheduledAt)}</span>

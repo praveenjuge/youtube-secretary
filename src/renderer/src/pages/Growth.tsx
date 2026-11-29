@@ -83,7 +83,7 @@ export function Competitors(): React.JSX.Element {
                 <div className="tiny muted" style={{ marginBottom: 8 }}>Recent videos doing well above that channel's usual views.</div>
                 {outliers.length === 0 && <div className="muted tiny">No clear outliers in their latest uploads.</div>}
                 {outliers.map((v) => (
-                  <button key={v.id} className="side-item" style={{ alignItems: 'flex-start' }} onClick={() => api.openExternal(`https://www.youtube.com/watch?v=${v.id}`)}>
+                  <button key={v.id} className="list-row top" onClick={() => api.openExternal(`https://www.youtube.com/watch?v=${v.id}`)}>
                     <span className="pill orange">{v.outlier}×</span>
                     <span style={{ flex: 1 }}>
                       {v.title}

@@ -9,6 +9,7 @@ import { startSecretary, refreshTray } from './secretary'
 import { onDataChanged } from './events'
 import { buildMenu } from './menu'
 import { startUpdater } from './updater'
+import { watchAccent } from './native'
 
 app.setName('YouTube Secretary')
 app.setPath('userData', process.env.YTS_USER_DATA ?? join(app.getPath('appData'), 'YouTube Secretary'))
@@ -42,6 +43,7 @@ app.whenReady().then(() => {
   startWatcher()
   startSecretary()
   startUpdater()
+  watchAccent()
   onDataChanged(refreshTray)
   app.on('activate', () => {
     const main = mainWindow()

@@ -182,6 +182,8 @@ export interface Api {
   checkForUpdates(): Promise<UpdateState>
   openSettings(): Promise<void>
   revealDataFolder(): Promise<void>
+  accentColor(): Promise<string>
+  videoMenu(videoId: string): Promise<void>
 }
 
 export type ApiMethod = keyof Api

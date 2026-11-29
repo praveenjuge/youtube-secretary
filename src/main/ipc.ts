@@ -25,6 +25,7 @@ import * as trends from './trends'
 import { recordingSlot } from './reminders'
 import { updateState, checkForUpdates } from './updater'
 import { openSettings } from './windows'
+import { accentColor, videoMenu } from './native'
 import { app } from 'electron'
 
 async function authStatus(): Promise<AuthStatus> {
@@ -345,6 +346,12 @@ const handlers: Api = {
   },
   async revealDataFolder() {
     void shell.openPath(app.getPath('userData'))
+  },
+  async accentColor() {
+    return accentColor()
+  },
+  async videoMenu(videoId) {
+    videoMenu(videoId, BrowserWindow.getFocusedWindow())
   }
 }
 
