@@ -25,9 +25,21 @@ bun run dev
 - **Comments:** unanswered comments with questions first, Claude reply drafts, you approve before posting
 - **Analytics:** views, watch time, top videos, a Claude-written weekly report every Monday
 - **Refresh old videos:** ranks old videos by how much they'd gain; low-risk fixes (chapters, link footer) apply automatically and can be undone from Activity
+- **Script:** Claude writes an outline or full script from your notes and best videos; full-screen teleprompter
+- **Recording day:** pick ideas, Claude outlines them, publish dates spread over the next week
+- **Share:** cross-post captions for X, LinkedIn, Instagram and TikTok; blog post with screenshots from the video
+- **Trend radar:** Claude searches the web daily for news in your topics and turns it into idea cards with sources
+- **Smart reminders:** finds a free hour in your Calendar (EventKit helper, asks once), nudges harder the longer it's been since your last upload
+- **Insights:** retention curve with Claude explaining each drop-off from the transcript
+- **Competitors:** track similar channels, spot their outlier videos, get gap ideas
+- **Keywords:** YouTube autocomplete phrases ranked for your channel (YouTube shares no search volume)
+- **A/B tests:** swap titles or thumbnails every few days and compare views per day (the API has no CTR)
+- **⌘K palette:** jump to any page or video, or capture an idea
 - **Menu bar + notifications:** goal progress, what's next, comment count; nudges at most once a day each
 
 ## Good to know
+
+- Calendar reminders build a small helper app on first use (`xcrun swiftc`, so Xcode command line tools are needed) and macOS asks once for Calendar access.
 
 - The Google OAuth client lives in the `willow-youtube` Google Cloud project (the account hit its project limit), so the consent screen says "Willow YouTube".
 - That project is in **Testing** mode. Google expires refresh tokens for Testing apps after 7 days, so you'll need to sign in again weekly unless the app is moved to production in Google Cloud Console.

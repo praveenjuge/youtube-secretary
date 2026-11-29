@@ -21,6 +21,8 @@ import * as refresh from './refresh'
 import * as creator from './creator'
 import * as growth from './growth'
 import * as insights from './insights'
+import * as trends from './trends'
+import { recordingSlot } from './reminders'
 
 async function authStatus(): Promise<AuthStatus> {
   const signedIn = google.isSignedIn()
@@ -270,7 +272,8 @@ const handlers: Api = {
     return {
       comments: one("SELECT COUNT(*) n FROM comments WHERE status = 'open'"),
       ideas: one("SELECT COUNT(*) n FROM videos WHERE youtube_id IS NULL AND stage IN ('idea','scripted')"),
-      refresh: refresh.refreshQueue().filter((v) => v.audit.some((i) => i.autoFixable)).length
+      refresh: refresh.refreshQueue().filter((v) => v.audit.some((i) => i.autoFixable)).length,
+      trends: one("SELECT COUNT(*) n FROM trends WHERE status = 'new'")
     }
   },
 
@@ -313,7 +316,19 @@ const handlers: Api = {
   },
   startTest: insights.startTest,
   testResults: insights.testResults,
-  finishTest: insights.finishTest
+  finishTest: insights.finishTest,
+
+  async listTrends(status) {
+    return trends.listTrends(status)
+  },
+  scanTrends: trends.scanTrends,
+  async dismissTrend(id) {
+    trends.setTrendStatus(id, 'dismissed')
+  },
+  async trendToIdea(id) {
+    trends.trendToIdea(id)
+  },
+  recordingSlot
 }
 
 export function registerIpc(): void {

@@ -101,6 +101,23 @@ export function SettingsPage(): React.JSX.Element {
                 <input type="checkbox" checked={settings.notifications} onChange={(e) => api.setSettings({ notifications: e.target.checked })} /> macOS notifications
               </label>
             </div>
+            <div className="section-title">Reminders and trend radar</div>
+            <div className="card stack" data-testid="reminder-settings">
+              <div className="row">
+                <label className="row">
+                  Preferred recording time
+                  <input className="input" type="time" style={{ width: 110 }} value={settings.recordingTime} onChange={(e) => api.setSettings({ recordingTime: e.target.value })} />
+                </label>
+                <span style={{ flex: 1 }} />
+                <label className="row">
+                  <input type="checkbox" checked={settings.useCalendar} onChange={(e) => api.setSettings({ useCalendar: e.target.checked })} data-testid="use-calendar" /> Find free time in my Calendar
+                </label>
+              </div>
+              <label className="field" style={{ margin: 0 }}>
+                <span>Topics the trend radar watches</span>
+                <textarea className="textarea" rows={2} style={{ minHeight: 50 }} defaultValue={settings.trendTopics} onBlur={(e) => e.target.value.trim() && api.setSettings({ trendTopics: e.target.value.trim() })} />
+              </label>
+            </div>
             <div className="section-title">Description footer</div>
             <div className="card">
               <div className="tiny muted" style={{ marginBottom: 6 }}>Leave empty to build it from links marked “footer”.</div>

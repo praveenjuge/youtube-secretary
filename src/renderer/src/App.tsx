@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { VadivamProvider, Sun, Kanban, MessageSquareText, Library as LibraryIcon, RefreshCw, ChartColumn, Activity as ActivityIcon, Settings, Search, Telescope, Hash, FlaskConical } from 'vadivam-react'
+import { VadivamProvider, Sun, Kanban, MessageSquareText, Library as LibraryIcon, RefreshCw, ChartColumn, Activity as ActivityIcon, Settings, Search, Telescope, Hash, FlaskConical, Radar } from 'vadivam-react'
+import { Trends } from './pages/Trends'
 import { Competitors, Keywords, Tests } from './pages/Growth'
 import type { AppEvent } from '@shared/types'
 import { api, useData, useEvent } from './api'
@@ -23,9 +24,10 @@ export interface Nav {
 
 type IconType = typeof Sun
 
-export const NAV: { page: string; label: string; icon: IconType; section: string; badge?: 'comments' | 'ideas' | 'refresh' }[] = [
+export const NAV: { page: string; label: string; icon: IconType; section: string; badge?: 'comments' | 'ideas' | 'refresh' | 'trends' }[] = [
   { page: 'today', label: 'Today', icon: Sun, section: 'Secretary' },
   { page: 'pipeline', label: 'Pipeline', icon: Kanban, section: 'Secretary', badge: 'ideas' },
+  { page: 'trends', label: 'Trend radar', icon: Radar, section: 'Secretary', badge: 'trends' },
   { page: 'comments', label: 'Comments', icon: MessageSquareText, section: 'Secretary', badge: 'comments' },
   { page: 'library', label: 'Library', icon: LibraryIcon, section: 'Channel' },
   { page: 'refresh', label: 'Refresh old videos', icon: RefreshCw, section: 'Channel', badge: 'refresh' },
@@ -90,6 +92,9 @@ export function App(): React.JSX.Element {
       break
     case 'activity':
       body = <Activity />
+      break
+    case 'trends':
+      body = <Trends />
       break
     case 'competitors':
       body = <Competitors />

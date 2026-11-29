@@ -336,3 +336,25 @@ export interface AbVariantResult {
   days: number
   perDay: number
 }
+
+export interface TrendItem {
+  id: string
+  title: string
+  summary: string
+  url: string
+  source: string
+  ideaTitle: string
+  ideaKind: VideoKind
+  why: string
+  status: 'new' | 'used' | 'dismissed'
+  foundAt: string
+}
+
+export interface RecordingSlot {
+  /** Start of a free hour today, or null if none is left. */
+  at: string | null
+  video: Video | null
+  source: 'calendar' | 'preferred'
+  calendarError: string | null
+  urgency: { level: 0 | 1 | 2 | 3; daysSinceUpload: number; staleTitles: string[]; message: string }
+}

@@ -27,7 +27,9 @@ import type {
   KeywordReport,
   RetentionReport,
   AbTest,
-  AbVariantResult
+  AbVariantResult,
+  TrendItem,
+  RecordingSlot
 } from './types'
 
 export interface CompetitorGaps {
@@ -140,7 +142,7 @@ export interface Api {
   fixNext(count: number): Promise<{ fixed: number; skipped: number }>
   listActivity(): Promise<ActivityEntry[]>
   undoActivity(id: string): Promise<void>
-  sidebarCounts(): Promise<{ comments: number; ideas: number; refresh: number }>
+  sidebarCounts(): Promise<{ comments: number; ideas: number; refresh: number; trends: number }>
 
   // Creator tools
   writeScript(videoId: string, mode: 'outline' | 'script'): Promise<Video>
@@ -165,6 +167,13 @@ export interface Api {
   startTest(videoId: string, kind: AbTest['kind'], variants: string[], rotateDays: number): Promise<AbTest>
   testResults(id: string): Promise<AbVariantResult[]>
   finishTest(id: string, winner: number): Promise<AbTest>
+
+  // Trend radar + reminders
+  listTrends(status?: TrendItem['status'] | 'all'): Promise<TrendItem[]>
+  scanTrends(): Promise<TrendItem[]>
+  dismissTrend(id: string): Promise<void>
+  trendToIdea(id: string): Promise<void>
+  recordingSlot(): Promise<RecordingSlot | null>
 }
 
 export type ApiMethod = keyof Api

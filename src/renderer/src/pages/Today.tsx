@@ -1,4 +1,4 @@
-import { Plus, Sparkles } from 'vadivam-react'
+import { Plus, Sparkles, AlarmClock } from 'vadivam-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Video } from '@shared/types'
 import { STAGE_LABELS } from '@shared/types'
@@ -43,6 +43,7 @@ function List({ title, items, nav, empty }: { title: string; items: Video[]; nav
 export function Today({ nav }: { nav: Nav }): React.JSX.Element {
   const { data: b, error } = useData(() => api.todayBrief(), ['videos', 'comments', 'settings'])
   const { data: rec } = useData(() => api.recordingDay(), ['videos'])
+  const { data: slot } = useData(() => api.recordingSlot(), ['videos', 'settings'])
   const [focus, setFocus] = useState<string | null>(null)
   const [focusBusy, setFocusBusy] = useState(false)
   const [focusError, setFocusError] = useState<string | null>(null)
@@ -108,6 +109,35 @@ export function Today({ nav }: { nav: Nav }): React.JSX.Element {
                 <div className="muted tiny">{b.openQuestions} questions</div>
               </button>
             </div>
+            {slot && (
+              <div className="card row" style={{ marginTop: 14, gap: 12 }} data-testid="slot">
+                <AlarmClock style={{ color: slot.urgency.level >= 2 ? 'var(--orange)' : 'var(--accent)' }} />
+                <div style={{ flex: 1 }}>
+                  <div>
+                    {slot.at ? (
+                      <>
+                        <strong>{new Date(slot.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</strong>{' '}
+                        {slot.source === 'calendar' ? 'is your next free hour today' : 'is your recording time'}
+                      </>
+                    ) : (
+                      'No free hour left today'
+                    )}
+                    {slot.video && slot.at && (
+                      <>
+                        {' '}
+                        · record <strong>{slot.video.title}</strong>
+                      </>
+                    )}
+                  </div>
+                  <div className="tiny muted">{slot.calendarError ?? slot.urgency.message}</div>
+                </div>
+                {slot.video && (
+                  <button className="btn small" onClick={() => nav.go({ page: 'video', id: slot.video!.id, tab: 'script' })}>
+                    Open script
+                  </button>
+                )}
+              </div>
+            )}
             {rec && (
               <div className="card row" style={{ marginTop: 14 }} data-testid="recording-day">
                 <span className="pill blue">Recording day</span>

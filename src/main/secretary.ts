@@ -7,6 +7,8 @@ import { syncComments } from './comments'
 import { weeklyReport } from './report'
 import { isSignedIn } from './google'
 import { rotateTests } from './insights'
+import { scanTrends } from './trends'
+import { recordingSlot } from './reminders'
 import { emit } from './events'
 
 let tray: Tray | null = null
@@ -70,6 +72,19 @@ export async function tick(): Promise<void> {
   refreshTray()
   const b = todayBrief()
   if (b.gaps.some((g) => g.startsWith('Nothing is scheduled'))) notify('nothing-scheduled', 'Nothing scheduled this week', 'Pick an idea and plan your next video.', 'pipeline')
+  try {
+    const slot = await recordingSlot()
+    if (slot?.at && slot.video) {
+      const mins = (new Date(slot.at).getTime() - Date.now()) / 60_000
+      const time = new Date(slot.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+      if (mins <= 20 && mins >= -30)
+        notify('record', `${slot.source === 'calendar' ? `You have a free hour at ${time}` : `It's ${time}, your recording time`}`, `Record “${slot.video.title}”. ${slot.urgency.level >= 2 ? slot.urgency.message : ''}`.trim(), `video/${slot.video.id}`)
+    }
+    if (slot?.urgency.staleTitles.length)
+      notify('stale', 'Finished recordings are waiting', `“${slot.urgency.staleTitles[0]}” has been sitting for a few days. Edit or publish it?`, 'pipeline')
+  } catch {
+    // calendar not available: try next tick
+  }
   if (b.toPublish.length) notify('ready', `${b.toPublish.length} video${b.toPublish.length > 1 ? 's' : ''} ready to publish`, b.toPublish[0].title, `video/${b.toPublish[0].id}`)
   if (!isSignedIn()) return
   try {
@@ -80,6 +95,15 @@ export async function tick(): Promise<void> {
     }
   } catch {
     // offline or quota: try again next tick
+  }
+  try {
+    if (db.getKv<string>('lastTrendDay') !== new Date().toDateString()) {
+      db.setKv('lastTrendDay', new Date().toDateString())
+      const found = await scanTrends()
+      if (found.length) notify('trends', `${found.length} new things in your topics`, found[0].title, 'trends')
+    }
+  } catch {
+    // offline: try tomorrow
   }
   try {
     await rotateTests()
