@@ -46,6 +46,11 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "v$VERSION" --draft --title "YouTube Secretary $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA"
+
       - name: App Store Connect API key
         env:
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
@@ -63,10 +68,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           bunx electron-vite build
-          bunx electron-builder --mac --publish always \
-            -c.mac.notarize=true \
-            -c.releaseInfo.releaseNotesFile="$RUNNER_TEMP/notes.md" \
-            -c.releaseInfo.releaseName="YouTube Secretary $VERSION"
+          # Uploads into the draft created above (one release, no race between the DMG and zip uploads).
+          bunx electron-builder --mac --publish always -c.mac.notarize=true
 
       - name: Verify signature and notarization
         run: |
@@ -74,3 +77,11 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP"
           xcrun stapler validate "$APP"
           spctl -a -vv "$APP"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "v$VERSION" --json assets -q '.assets[].name'
+          gh release view "v$VERSION" --json assets -q '.assets[].name' | grep -q 'latest-mac.yml'
+          gh release edit "v$VERSION" --draft=false --latest

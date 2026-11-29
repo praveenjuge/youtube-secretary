@@ -133,7 +133,7 @@
         "provider": "github",
         "owner": "praveenjuge",
         "repo": "youtube-secretary",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   }
