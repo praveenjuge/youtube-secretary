@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resourcePath } from './paths'
 import { app } from 'electron'
 import * as db from './db'
 import type { RecordingSlot, Video } from '@shared/types'
@@ -40,7 +40,7 @@ async function buildHelper(): Promise<string> {
   const appDir = join(app.getPath('userData'), 'bin', 'CalendarHelper.app')
   const exe = join(appDir, 'Contents', 'MacOS', 'CalendarHelper')
   if (existsSync(exe)) return appDir
-  const source = join(fileURLToPath(new URL('.', import.meta.url)), '../../resources/CalendarHelper.swift')
+  const source = resourcePath('CalendarHelper.swift')
   mkdirSync(join(appDir, 'Contents', 'MacOS'), { recursive: true })
   writeFileSync(join(appDir, 'Contents', 'Info.plist'), HELPER_PLIST)
   try {

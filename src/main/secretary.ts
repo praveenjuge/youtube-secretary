@@ -1,6 +1,5 @@
 import { app, BrowserWindow, Menu, Notification, Tray, nativeImage } from 'electron'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resourcePath } from './paths'
 import * as db from './db'
 import { todayBrief } from './planner'
 import { syncComments } from './comments'
@@ -60,7 +59,7 @@ export function refreshTray(): void {
 
 export function startTray(): void {
   if (process.env.YTS_E2E === '1') return
-  const icon = nativeImage.createFromPath(join(fileURLToPath(new URL('.', import.meta.url)), '../../resources/trayTemplate.png'))
+  const icon = nativeImage.createFromPath(resourcePath('trayTemplate.png'))
   icon.setTemplateImage(true)
   tray = new Tray(icon)
   tray.on('click', () => tray?.popUpContextMenu())
